@@ -20,6 +20,10 @@ const SPAWN_COOLDOWNS    = [1350, 1000, 750];
 
 const GIB_COLORS = ['#ee0000','#cc0000','#aa0000','#dd1100','#881100','#ff2200'];
 
+const NUKE_BLOOD_COLORS  = ['#ee0000','#cc0000','#aa0000','#ff2200','#dd1100','#ff4400','#bb0000'];
+const NUKE_FLESH_COLORS  = ['#ffaa77','#ee8855','#dd7744','#cc6633','#bb5522','#e8906a'];
+const NUKE_BONE_COLORS   = ['#f5f0e8','#eceae0','#dddbd0','#d0cdc4','#e8e5da','#f0ece0'];
+
 // Pre-computed rain drop data (no recalculation on render)
 const RAIN_DROPS = Array.from({ length: 44 }, (_, i) => ({
   id: i,
@@ -69,8 +73,11 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
   const [blinkOn,      setBlinkOn]      = useState(true);
   const [muzzle,       setMuzzle]       = useState(false);
   const [levelClear,   setLevelClear]   = useState(false);
-  const [showBubble,   setShowBubble]   = useState(false);
-  const [bubbleKey,    setBubbleKey]    = useState(0);
+  const [showBubble,         setShowBubble]         = useState(false);
+  const [bubbleKey,          setBubbleKey]          = useState(0);
+  const [secretWeaponBubble, setSecretWeaponBubble] = useState(false);
+  const [nukeActive,         setNukeActive]         = useState(false);
+  const [nukeHint,           setNukeHint]           = useState(false);
 
   const monkeysRef       = useRef([]);
   const bulletsRef       = useRef([]);
@@ -97,6 +104,8 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
   const streakTimerRef   = useRef(null);
   const shakeTimerRef    = useRef(null);
   const phaseTimerRef    = useRef(null);
+  const gamePhaseRef     = useRef('normal');
+  const nukeRef          = useRef(false);
 
   useEffect(() => {
     const fireBullet = () => {
@@ -136,7 +145,11 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       }
       if (e.code === 'Enter' && !enterRef.current) {
         enterRef.current = true;
-        fireMissile();
+        if (gamePhaseRef.current === 'finalWave') {
+          nukeRef.current = true;
+        } else {
+          fireMissile();
+        }
       }
       if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code)) e.preventDefault();
     };
@@ -223,7 +236,8 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
 
       if (ts - lastSpawnRef.current >= SPAWN_COOLDOWNS[phase] &&
           monkeysRef.current.length < MAX_MONKEYS &&
-          killsRef.current < GOAL) {
+          killsRef.current < GOAL &&
+          gamePhaseRef.current === 'normal') {
         lastSpawnRef.current = ts;
         const pos = spawnPos();
         const spd = MONKEY_BASE_SPEEDS[phase] + (Math.random() - 0.5) * 0.012;
@@ -279,6 +293,13 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
             monkeysRef.current = monkeysRef.current.map(mk => mk.id === mid ? { ...mk, flipping: false } : mk);
             setMonkeys([...monkeysRef.current]);
           }, 580);
+          if (dist > 2) {
+            const throwAngle = Math.atan2(dy, dx);
+            newChucks.push(
+              { id: uid(), x: nx, y: ny, vx: Math.cos(throwAngle - 0.45) * CHUCK_SPEED * 1.3, vy: Math.sin(throwAngle - 0.45) * CHUCK_SPEED * 1.3 },
+              { id: uid(), x: nx, y: ny, vx: Math.cos(throwAngle + 0.45) * CHUCK_SPEED * 1.3, vy: Math.sin(throwAngle + 0.45) * CHUCK_SPEED * 1.3 },
+            );
+          }
           return { ...m, x: nx, y: ny, flipping: true };
         }
         return { ...m, x: nx, y: ny };
@@ -322,15 +343,20 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       const usedBullets        = new Set();
       const usedMissiles       = new Set();
 
+      const invincibleHitBullets = new Set();
       for (const b of bulletsRef.current) {
         for (const mk of monkeysRef.current) {
           if (deadFromBullets.has(mk.id) || hurtFromBullets.has(mk.id)) continue;
           const dx = b.x - mk.x, dy = b.y - mk.y;
           if (Math.sqrt(dx * dx + dy * dy) < 6) {
+            if (mk.invincible) { invincibleHitBullets.add(b.id); continue; }
             if ((mk.hp || 2) > 1) { hurtFromBullets.add(mk.id); hurtBullets.add(b.id); }
             else                  { deadFromBullets.add(mk.id);  usedBullets.add(b.id); }
           }
         }
+      }
+      if (invincibleHitBullets.size > 0) {
+        bulletsRef.current = bulletsRef.current.filter(b => !invincibleHitBullets.has(b.id));
       }
 
       // First-hit injury
@@ -351,7 +377,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
             usedMissiles.add(m.id);
             let kc = 0;
             for (const mk2 of monkeysRef.current) {
-              if (deadFromBullets.has(mk2.id) || deadFromExplosions.has(mk2.id)) continue;
+              if (deadFromBullets.has(mk2.id) || deadFromExplosions.has(mk2.id) || mk2.invincible) continue;
               if (kc >= MAX_EXPLOSION_KILLS) break;
               const dx2 = m.x - mk2.x, dy2 = m.y - mk2.y;
               if (Math.sqrt(dx2 * dx2 + dy2 * dy2) < EXPLOSION_RADIUS) { deadFromExplosions.add(mk2.id); kc++; }
@@ -433,11 +459,21 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
         scoreRef.current += scoreGain;
         setScore(scoreRef.current);
 
-        if (nk >= GOAL) {
-          clearRef.current = true;
-          setLevelClear(true);
-          sfxLevelClear();
-          return;
+        if (nk >= GOAL && gamePhaseRef.current === 'normal') {
+          gamePhaseRef.current = 'secretWeapon';
+          setSecretWeaponBubble(true);
+          setTimeout(() => {
+            if (gameOverRef.current) return;
+            setSecretWeaponBubble(false);
+            const finalMonkeys = Array.from({ length: 10 }, () => {
+              const pos = spawnPos();
+              return { id: uid(), x: pos.x, y: pos.y, speed: MONKEY_BASE_SPEEDS[2] * 1.3, hp: 999, invincible: true };
+            });
+            monkeysRef.current = finalMonkeys;
+            setMonkeys([...finalMonkeys]);
+            gamePhaseRef.current = 'finalWave';
+            setNukeHint(true);
+          }, 2800);
         }
       } else if (usedMissiles.size > 0) {
         missilesRef.current = missilesRef.current.filter(m => !usedMissiles.has(m.id));
@@ -457,6 +493,97 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           return Math.sqrt(dx * dx + dy * dy) < 7;
         });
         if (bm) handleHit('bite');
+      }
+
+      if (gamePhaseRef.current === 'finalWave' && nukeRef.current) {
+        nukeRef.current = false;
+        gamePhaseRef.current = 'nukeSequence';
+        setNukeHint(false);
+        setNukeActive(true);
+        sfxExplosion();
+        setTimeout(() => sfxExplosion(), 350);
+        setTimeout(() => sfxExplosion(), 750);
+        clearTimeout(shakeTimerRef.current);
+        setShaking(true);
+        shakeTimerRef.current = setTimeout(() => setShaking(false), 3200);
+
+        const allNukedMonkeys = [...monkeysRef.current];
+        monkeysRef.current = [];
+        chucksRef.current  = [];
+        bulletsRef.current = [];
+        setMonkeys([]);
+        setChucks([]);
+        setBullets([]);
+
+        // Stagger each monkey's destruction for dramatic sequential vaporization
+        allNukedMonkeys.forEach((mk, i) => {
+          const delay = i * 55;
+
+          // Dying flash
+          setTimeout(() => {
+            const d = { dieId: uid(), x: mk.x, y: mk.y, dir: 1 };
+            setDyingMonkeys(ds => [...ds, d]);
+            setTimeout(() => setDyingMonkeys(ds => ds.filter(dd => dd.dieId !== d.dieId)), 450);
+          }, delay);
+
+          // Massive blood splat on the ground
+          setTimeout(() => {
+            setBloodSplats(sp => [...sp, {
+              splatId: uid(), x: mk.x, y: mk.y,
+              rot: Math.floor(Math.random() * 360), big: true,
+            }]);
+          }, delay + 100);
+
+          // Gore: blood spray + flesh chunks + bone fragments
+          setTimeout(() => {
+            const monkeyGibs = [];
+            // Blood — fast, many, small
+            for (let j = 0; j < 18; j++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = 12 + Math.random() * 26;
+              monkeyGibs.push({
+                id: uid(), x: mk.x, y: mk.y,
+                vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                size: 0.25 + Math.random() * 0.85,
+                color: NUKE_BLOOD_COLORS[Math.floor(Math.random() * NUKE_BLOOD_COLORS.length)],
+              });
+            }
+            // Flesh chunks — medium, slower
+            for (let j = 0; j < 9; j++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = 6 + Math.random() * 15;
+              monkeyGibs.push({
+                id: uid(), x: mk.x, y: mk.y,
+                vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                size: 0.7 + Math.random() * 1.4,
+                color: NUKE_FLESH_COLORS[Math.floor(Math.random() * NUKE_FLESH_COLORS.length)],
+              });
+            }
+            // Bone shards — white, jagged (rendered as rectangles via CSS)
+            for (let j = 0; j < 8; j++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = 8 + Math.random() * 20;
+              monkeyGibs.push({
+                id: uid(), x: mk.x, y: mk.y,
+                vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                size: 0.4 + Math.random() * 1.0,
+                color: NUKE_BONE_COLORS[Math.floor(Math.random() * NUKE_BONE_COLORS.length)],
+                bone: true,
+              });
+            }
+            setGibs(gs => [...gs, ...monkeyGibs]);
+            const gibIds = monkeyGibs.map(g => g.id);
+            setTimeout(() => setGibs(gs => gs.filter(g => !gibIds.includes(g.id))), 5000);
+          }, delay);
+        });
+
+        setTimeout(() => {
+          setNukeActive(false);
+          clearRef.current = true;
+          setLevelClear(true);
+          sfxLevelClear();
+        }, 4200);
+        return;
       }
 
       setMonkeys([...monkeysRef.current]);
@@ -536,9 +663,9 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
 
       {/* Gib particles */}
       {gibs.map(g => (
-        <div key={g.id} className="l2-gib" style={{
+        <div key={g.id} className={`l2-gib${g.bone ? ' l2-gib-bone' : ''}`} style={{
           left: `${g.x}%`, top: `${g.y}%`,
-          width: `${g.size}vw`, height: `${g.size}vw`,
+          width: `${g.size}vw`, height: `${g.bone ? g.size * 0.45 + 'vw' : g.size + 'vw'}`,
           background: g.color,
           '--gx': `${g.vx}vw`, '--gy': `${g.vy}vw`,
         }} />
@@ -546,7 +673,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
 
       {/* Blood splats */}
       {bloodSplats.map(s => (
-        <div key={s.splatId} className="l2-blood-splat" style={{
+        <div key={s.splatId} className={`l2-blood-splat${s.big ? ' l2-blood-splat-nuke' : ''}`} style={{
           left: `${s.x}%`, top: `${s.y}%`,
           transform: `translate(-50%, -50%) rotate(${s.rot}deg)`,
         }} />
@@ -596,8 +723,9 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
             left: `${m.x}%`, top: `${m.y}%`,
             transform: `translate(-50%,-50%) scaleX(${m.x < playerRef.current.x ? 1 : -1})`,
             filter: [
-              phase >= 2 ? 'drop-shadow(0 0 0.9vw rgba(255,30,0,0.9))' : '',
-              m.injured  ? 'drop-shadow(0 0 0.6vw rgba(255,160,0,0.9))' : '',
+              m.invincible ? 'drop-shadow(0 0 1.5vw rgba(180,0,255,1)) drop-shadow(0 0 3vw rgba(100,0,200,0.8))' : '',
+              phase >= 2 && !m.invincible ? 'drop-shadow(0 0 0.9vw rgba(255,30,0,0.9))' : '',
+              m.injured    ? 'drop-shadow(0 0 0.6vw rgba(255,160,0,0.9))' : '',
               'drop-shadow(0 0.35vw 0.7vw rgba(0,0,0,0.6))',
             ].filter(Boolean).join(' '),
           }}>
@@ -649,6 +777,27 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
         }}>
           Fuck these Monkeys!
         </div>
+      )}
+
+      {secretWeaponBubble && (
+        <div className="l2-speech-bubble long" style={{
+          left: `${playerPos.x + playerDir * 5}%`,
+          top:  `${playerPos.y - 18}%`,
+        }}>
+          Time for my secret weapon!
+        </div>
+      )}
+
+      {nukeHint && <div className="l2-nuke-hint">PRESS [ENTER] — DEPLOY NUCLEAR BOMB</div>}
+      {nukeActive && (
+        <>
+          <div className="l2-nuke-overlay" />
+          <div className="l2-mushroom-cloud">
+            <div className="l2-mc-cap" />
+            <div className="l2-mc-stem" />
+            <div className="l2-mc-fireball" />
+          </div>
+        </>
       )}
 
       {popups.map(pp => (

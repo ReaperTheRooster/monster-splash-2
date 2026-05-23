@@ -152,7 +152,7 @@
   top: 11%; left: 0; right: 0;
   text-align: center;
   font-size: 2.4vw;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   color: #ffd080;
   text-shadow: 0 0 1.5vw rgba(0,0,0,0.9), 2px 2px 5px rgba(0,0,0,0.9);
   opacity: 0; transform: translateY(-2vh);
@@ -175,14 +175,14 @@
 }
 .l2i-level-num {
   font-size: 3.5vw;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   color: #ff6622;
   text-shadow: 0 0 2.5vw #880800, 2px 2px 4px rgba(0,0,0,0.9);
   letter-spacing: 0.45em;
 }
 .l2i-level-name {
   font-size: 6.2vw; font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   color: #ff2200;
   text-shadow: 0 0 3vw #880000, 4px 4px 8px rgba(0,0,0,0.9);
   letter-spacing: 0.06em;

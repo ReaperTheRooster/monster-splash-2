@@ -1,7 +1,7 @@
 .l2-screen {
   width: 100vw; height: 100vh;
   position: relative; overflow: hidden;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
 }
 
 /* ── SCREEN SHAKE ── */
@@ -133,13 +133,32 @@
 /* ── THROWN NUNCHUCK (chuck) ── */
 .l2-chuck {
   position: absolute;
-  width: 0.32vw; height: 1.35vw;
-  background: linear-gradient(180deg, #a06820 0%, #6a4010 100%);
-  border-radius: 0.14vw;
+  width: 0.42vw; height: 1.4vw;
+  background: linear-gradient(180deg, #c88830 0%, #9a6420 45%, #6a4010 100%);
+  border-radius: 0.2vw;
   transform: translate(-50%, -50%);
-  animation: l2ChuckSpin 0.18s linear infinite;
-  box-shadow: 0 0 0.5vw rgba(150,100,20,0.55);
+  animation: l2ChuckSpin 0.22s linear infinite;
+  box-shadow: 0 0 0.4vw rgba(150,100,20,0.6), inset 0 0 0.15vw rgba(255,200,80,0.3);
   pointer-events: none; z-index: 4;
+}
+/* Chain links */
+.l2-chuck::before {
+  content: '';
+  position: absolute;
+  width: 0.16vw; height: 0.85vw;
+  background: repeating-linear-gradient(180deg, #aaa 0px, #aaa 2px, #555 2px, #555 5px);
+  border-radius: 0.08vw;
+  top: 100%; left: 50%; transform: translateX(-50%);
+}
+/* Second stick */
+.l2-chuck::after {
+  content: '';
+  position: absolute;
+  width: 0.42vw; height: 1.4vw;
+  background: linear-gradient(180deg, #c88830 0%, #9a6420 45%, #6a4010 100%);
+  border-radius: 0.2vw;
+  box-shadow: 0 0 0.4vw rgba(150,100,20,0.6);
+  top: calc(100% + 0.85vw); left: 50%; transform: translateX(-50%);
 }
 @keyframes l2ChuckSpin {
   from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -202,6 +221,7 @@
 /* ── MONKEY ── */
 .l2-monkey {
   position: absolute;
+  z-index: 5;
   filter: drop-shadow(0 0.35vw 0.7vw rgba(0,0,0,0.6));
 }
 
@@ -350,18 +370,48 @@
 @keyframes l2SwingL { from { transform: rotate(-42deg); } to { transform: rotate(15deg); } }
 @keyframes l2SwingR { from { transform: rotate(42deg);  } to { transform: rotate(-15deg); } }
 
-/* Nunchuck stick at end of arm */
+/* Chain connecting arm to nunchuck handle */
+.l2mk-arm::before {
+  content: '';
+  position: absolute;
+  width: 0.16vw; height: 0.75vw;
+  background: repeating-linear-gradient(180deg, #aaa 0px, #aaa 2px, #555 2px, #555 5px);
+  border-radius: 0.08vw;
+  top: -0.65vw;
+}
+.l2mk-arm.l::before { left:  -0.05vw; }
+.l2mk-arm.r::before { right: -0.05vw; }
+
+/* Nunchuck handle at end of arm */
 .l2mk-arm::after {
   content: '';
   position: absolute;
   width: 0.55vw; height: 2.4vw;
   background: linear-gradient(180deg, #c88830 0%, #9a6420 45%, #6a4010 100%);
   border-radius: 0.25vw;
-  top: -0.85vw;
+  top: -1.4vw;
   box-shadow: 0 0 0.3vw rgba(0,0,0,0.6), inset 0 0 0.15vw rgba(255,200,80,0.3);
 }
 .l2mk-arm.l::after { left:  -0.25vw; }
 .l2mk-arm.r::after { right: -0.25vw; }
+
+/* Arms fling out on flip/throw */
+.l2-monkey-flip .l2mk-arm.l {
+  animation: l2ThrowL 0.55s ease-in forwards;
+}
+.l2-monkey-flip .l2mk-arm.r {
+  animation: l2ThrowR 0.55s ease-in forwards;
+}
+@keyframes l2ThrowL {
+  0%   { transform: rotate(-42deg); }
+  40%  { transform: rotate(-180deg); }
+  100% { transform: rotate(-400deg); }
+}
+@keyframes l2ThrowR {
+  0%   { transform: rotate(42deg); }
+  40%  { transform: rotate(180deg); }
+  100% { transform: rotate(400deg); }
+}
 
 /* Tail */
 .l2mk-tail {
@@ -382,6 +432,7 @@
 /* ── PLAYER ── */
 .l2-player {
   position: absolute;
+  z-index: 6;
   filter: drop-shadow(0 0.4vw 0.7vw rgba(0,0,0,0.5));
 }
 .l2p-head {
@@ -568,7 +619,7 @@
 }
 .l2-hud-missiles.empty { opacity: 0.35; color: #888; text-shadow: none; }
 .l2-hud-score {
-  font-size: 1.8vw; font-weight: 900; color: #fff;
+  font-size: 1.8vw; font-weight: 900; color: #ffaa44;
   text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
   margin-left: auto; letter-spacing: 0.03em;
 }
@@ -607,7 +658,7 @@
 }
 @keyframes l2ClearPop { from { transform: scale(0.25); } to { transform: scale(1); } }
 .l2-clear-sub {
-  font-size: 2.6vw; color: #fff;
+  font-size: 2.6vw; color: #ffaa44;
   text-shadow: 1px 1px 5px rgba(0,0,0,0.9);
   margin-top: 1.5vh;
 }
@@ -615,9 +666,9 @@
   margin-top: 3.5vh;
   padding: 1.2vh 4.5vw;
   font-size: 2.4vw; font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   background: linear-gradient(180deg, #ff6600 0%, #cc2200 100%);
-  color: #fff; border: none; border-radius: 0.8vw; cursor: pointer;
+  color: #ffcc88; border: none; border-radius: 0.8vw; cursor: pointer;
   letter-spacing: 0.06em;
   box-shadow: 0 0.4vw 1.5vw rgba(200,50,0,0.65), 0 2px 4px rgba(0,0,0,0.5);
   animation: l2BtnPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
@@ -637,7 +688,7 @@
   position: absolute;
   background: #ffffff; color: #1a1a1a;
   font-size: 1.3vw; font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   padding: 0.55vw 0.9vw;
   border-radius: 0.8vw; border: 0.25vw solid #222;
   white-space: nowrap; pointer-events: none; z-index: 13;
@@ -668,6 +719,225 @@
   18%  { transform: translate(-50%, -100%) scale(1);    opacity: 1; }
   72%  { transform: translate(-50%, -100%) scale(1);    opacity: 1; }
   100% { transform: translate(-50%, -100%) scale(0.9);  opacity: 0; }
+}
+
+/* ── NUCLEAR BOMB — FLASH OVERLAY ── */
+.l2-nuke-overlay {
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 22;
+  animation: l2NukeBoom 4.4s ease-out forwards;
+}
+@keyframes l2NukeBoom {
+  0%   { background: rgba(255,255,255,1);   box-shadow: none; }
+  4%   { background: rgba(255,255,210,1);   box-shadow: inset 0 0 30vw 12vw rgba(255,200,0,0.9); }
+  12%  { background: rgba(255,180,0,0.95);  box-shadow: inset 0 0 40vw 18vw rgba(255,80,0,0.75); }
+  24%  { background: rgba(220,55,0,0.82);   box-shadow: inset 0 0 50vw 22vw rgba(180,20,0,0.6); }
+  44%  { background: rgba(140,15,0,0.58);   box-shadow: inset 0 0 55vw 24vw rgba(90,0,0,0.35); }
+  68%  { background: rgba(70,4,0,0.28);     box-shadow: none; }
+  100% { background: rgba(0,0,0,0);         box-shadow: none; }
+}
+
+/* ── MUSHROOM CLOUD ── */
+.l2-mushroom-cloud {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 23;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: l2CloudRise 4.4s ease-out forwards;
+}
+@keyframes l2CloudRise {
+  0%   { transform: translateX(-50%) translateY(4vh);  opacity: 0; }
+  6%   { transform: translateX(-50%) translateY(4vh);  opacity: 1; }
+  100% { transform: translateX(-50%) translateY(-22vh); opacity: 0.75; }
+}
+
+/* Dual shockwave rings at ground level */
+.l2-mushroom-cloud::before {
+  content: '';
+  position: absolute;
+  bottom: -1vw; left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1vw solid rgba(255,210,40,0.92);
+  animation: l2ShockRing1 1.8s ease-out 0.08s forwards;
+  z-index: 1;
+}
+@keyframes l2ShockRing1 {
+  0%   { width: 3vw;   height: 2vw;   opacity: 1;   border-width: 1vw; }
+  100% { width: 220vw; height: 45vw;  opacity: 0;   border-width: 0.2vw; }
+}
+.l2-mushroom-cloud::after {
+  content: '';
+  position: absolute;
+  bottom: -1vw; left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 0.7vw solid rgba(255,110,0,0.75);
+  animation: l2ShockRing2 2.6s ease-out 0.4s forwards;
+  z-index: 1;
+}
+@keyframes l2ShockRing2 {
+  0%   { width: 3vw;   height: 2vw;   opacity: 0.85; border-width: 0.7vw; }
+  100% { width: 280vw; height: 60vw;  opacity: 0;    border-width: 0.15vw; }
+}
+
+/* Mushroom cap — top cloud */
+.l2-mc-cap {
+  background: radial-gradient(ellipse at 50% 62%,
+    rgba(255,248,170,0.99) 0%,
+    rgba(255,175,30,0.96)  16%,
+    rgba(235,82,8,0.92)    36%,
+    rgba(165,42,0,0.86)    56%,
+    rgba(82,16,0,0.66)     74%,
+    rgba(22,5,0,0)         95%
+  );
+  border-radius: 50% 50% 38% 38%;
+  position: relative;
+  animation: l2McCapGrow 4.4s ease-out forwards;
+}
+@keyframes l2McCapGrow {
+  0%   { width: 4vw;  height: 3vw;  opacity: 0; }
+  7%   { width: 14vw; height: 10vw; opacity: 1; }
+  28%  { width: 44vw; height: 27vw; }
+  56%  { width: 57vw; height: 35vw; }
+  100% { width: 66vw; height: 40vw; opacity: 0.52; }
+}
+/* Dark rolling underside of cap */
+.l2-mc-cap::before {
+  content: '';
+  position: absolute;
+  bottom: -18%; left: 7%; right: 7%;
+  height: 50%;
+  background: radial-gradient(ellipse at 50% 38%,
+    rgba(55,10,0,0.90) 0%,
+    rgba(110,28,0,0.62) 44%,
+    rgba(48,8,0,0) 80%
+  );
+  border-radius: 50%;
+}
+/* Bright inner hot glow */
+.l2-mc-cap::after {
+  content: '';
+  position: absolute;
+  top: 12%; left: 22%; right: 22%;
+  height: 48%;
+  background: radial-gradient(ellipse,
+    rgba(255,255,230,0.55) 0%,
+    rgba(255,230,110,0.22) 52%,
+    rgba(255,180,50,0)     100%
+  );
+  border-radius: 50%;
+}
+
+/* Stem / column */
+.l2-mc-stem {
+  background: linear-gradient(180deg,
+    rgba(195,65,0,0.90)    0%,
+    rgba(255,148,22,0.96)  20%,
+    rgba(255,202,68,0.93)  50%,
+    rgba(255,222,108,0.88) 76%,
+    rgba(255,238,152,0.76) 100%
+  );
+  border-radius: 2.5vw 2.5vw 3.5vw 3.5vw;
+  position: relative;
+  box-shadow: 0 0 2.5vw 0.8vw rgba(255,140,0,0.45);
+  animation: l2McStemGrow 4.4s ease-out forwards;
+}
+@keyframes l2McStemGrow {
+  0%   { width: 11vw; height: 0;     opacity: 0; }
+  6%   { width: 12vw; height: 1vw;   opacity: 1; }
+  14%  { width: 11vw; height: 6vw; }
+  32%  { width: 9vw;  height: 17vw; }
+  62%  { width: 7vw;  height: 23vw; }
+  100% { width: 5.5vw; height: 25vw; opacity: 0.62; }
+}
+/* Glowing inner column */
+.l2-mc-stem::before {
+  content: '';
+  position: absolute;
+  left: 18%; right: 18%; top: 4%; bottom: 4%;
+  background: linear-gradient(180deg,
+    rgba(255,255,210,0.58) 0%,
+    rgba(255,230,120,0.32) 52%,
+    rgba(255,185,55,0.14)  100%
+  );
+  border-radius: inherit;
+  filter: blur(0.45vw);
+}
+
+/* Fireball base */
+.l2-mc-fireball {
+  background: radial-gradient(circle at 50% 46%,
+    rgba(255,255,250,1)   0%,
+    rgba(255,244,55,1)    11%,
+    rgba(255,148,0,0.96)  28%,
+    rgba(232,52,0,0.88)   50%,
+    rgba(148,18,0,0.64)   68%,
+    rgba(55,5,0,0)        90%
+  );
+  border-radius: 50%;
+  animation: l2McFireballPulse 4.4s ease-out forwards;
+}
+@keyframes l2McFireballPulse {
+  0%   { width: 5vw;  height: 5vw;  opacity: 1;
+         box-shadow: 0 0 6vw 3vw rgba(255,210,0,0.95); }
+  9%   { width: 28vw; height: 26vw;
+         box-shadow: 0 0 12vw 7vw rgba(255,190,0,1), 0 0 28vw 12vw rgba(255,80,0,0.65); }
+  36%  { width: 36vw; height: 32vw; }
+  66%  { opacity: 0.65; }
+  100% { width: 42vw; height: 38vw; opacity: 0;
+         box-shadow: none; }
+}
+
+/* ── NUKE HINT ── */
+.l2-nuke-hint {
+  position: absolute;
+  bottom: 10%; left: 50%;
+  transform: translateX(-50%);
+  font-size: 3vw; font-weight: 900;
+  font-family: 'Creepster', 'Arial Black', cursive;
+  color: #ff0000;
+  text-shadow: 0 0 1.5vw #ff4400, 0 0 3vw rgba(255,0,0,0.5), 2px 2px 6px rgba(0,0,0,0.95);
+  pointer-events: none; z-index: 15;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  animation: l2NukeHintPulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes l2NukeHintPulse {
+  from { opacity: 0.65; transform: translateX(-50%) scale(0.97); }
+  to   { opacity: 1.0;  transform: translateX(-50%) scale(1.03); }
+}
+
+/* Long speech bubble variant */
+.l2-speech-bubble.long {
+  animation: l2BubblePopLong 2.8s ease-out forwards;
+}
+@keyframes l2BubblePopLong {
+  0%   { transform: translate(-50%, -100%) scale(0);    opacity: 0; }
+  8%   { transform: translate(-50%, -100%) scale(1.08); opacity: 1; }
+  12%  { transform: translate(-50%, -100%) scale(1);    opacity: 1; }
+  82%  { transform: translate(-50%, -100%) scale(1);    opacity: 1; }
+  100% { transform: translate(-50%, -100%) scale(0.9);  opacity: 0; }
+}
+
+/* ── BONE GIB FRAGMENTS ── */
+.l2-gib-bone {
+  border-radius: 0.12vw;
+  box-shadow:
+    inset 0 0 0.22vw rgba(255,255,255,0.75),
+    0 0 0.3vw rgba(0,0,0,0.55);
+}
+
+/* ── NUKE BLOOD SPLAT ── */
+.l2-blood-splat-nuke {
+  width: 58vw !important; height: 58vw !important;
+  z-index: 4 !important;
+  animation: l2BloodFade 10s ease-out forwards !important;
 }
 
 /* ── BLOOD SPLAT ── */

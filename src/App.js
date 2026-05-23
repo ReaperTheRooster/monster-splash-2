@@ -5,6 +5,7 @@ import Level1Screen  from './components/Level1Screen';
 import SunExplode    from './components/SunExplode';
 import Level2Intro   from './components/Level2Intro';
 import Level2Screen  from './components/Level2Screen';
+import Level3Intro   from './components/Level3Intro';
 import './App.css';
 
 function App() {
@@ -30,10 +31,11 @@ function App() {
       {screen === 'level2intro' && <Level2Intro  onComplete={() => setScreen('level2')} />}
       {screen === 'level2'      && (
         <Level2Screen
-          onLevelComplete={() => setScreen('victory')}
+          onLevelComplete={() => setScreen('level3intro')}
           onGameOver={handleGameOver}
         />
       )}
+      {screen === 'level3intro' && <Level3Intro onComplete={() => setScreen('victory')} />}
       {screen === 'gameover' && (
         <div className="gameover-screen">
           <div className="gameover-title">YOU DIED</div>

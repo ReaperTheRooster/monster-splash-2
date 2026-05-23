@@ -109,6 +109,7 @@ export default function IntroScreen({ onStart, onSkipTo }) {
           <button className="intro-dev-btn" onClick={() => onSkipTo('sunexplode')}>Sun</button>
           <button className="intro-dev-btn" onClick={() => onSkipTo('level2intro')}>L2 Intro</button>
           <button className="intro-dev-btn" onClick={() => onSkipTo('level2')}>Level 2</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level3intro')}>L3 Intro</button>
           <button className="intro-dev-btn" onClick={() => onSkipTo('victory')}>Victory</button>
         </div>
       )}

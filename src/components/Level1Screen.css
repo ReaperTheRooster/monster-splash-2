@@ -3,7 +3,7 @@
   height: 100vh;
   position: relative;
   overflow: hidden;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
 }
 
 /* ── SCREEN SHAKE ── */
@@ -610,7 +610,7 @@
 .l1-hud-missiles.empty { opacity: 0.35; color: #888; text-shadow: none; }
 .l1-hud-score {
   font-size: 1.8vw; font-weight: 900;
-  color: #fff;
+  color: #ffaa44;
   text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
   margin-left: auto; letter-spacing: 0.03em;
 }
@@ -654,7 +654,7 @@
 }
 @keyframes l1ClearPop { from { transform: scale(0.25); } to { transform: scale(1); } }
 .l1-clear-sub {
-  font-size: 2.6vw; color: #fff;
+  font-size: 2.6vw; color: #ffaa44;
   text-shadow: 1px 1px 5px rgba(0,0,0,0.9);
   margin-top: 1.5vh;
 }
@@ -662,7 +662,7 @@
   margin-top: 3.5vh;
   padding: 1.2vh 4.5vw;
   font-size: 2.4vw; font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   background: linear-gradient(180deg, #ffcc00 0%, #ff8800 100%);
   color: #1a0000; border: none; border-radius: 0.8vw; cursor: pointer;
   letter-spacing: 0.06em;
@@ -686,7 +686,7 @@
   color: #1a1a1a;
   font-size: 1.3vw;
   font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   padding: 0.55vw 0.9vw;
   border-radius: 0.8vw;
   border: 0.25vw solid #222;

@@ -241,8 +241,8 @@
   transform: translateX(-50%);
   font-size: 3vw;
   font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
-  color: #fff;
+  font-family: 'Creepster', 'Arial Black', cursive;
+  color: #ffcc88;
   background: linear-gradient(180deg, #ff6600 0%, #cc3300 100%);
   border: 0.3vw solid #ffd700;
   border-radius: 0.8vw;

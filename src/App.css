@@ -3,7 +3,7 @@
   height: 100vh;
   overflow: hidden;
   position: relative;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: 'Creepster', 'Arial Black', cursive;
   user-select: none;
 }
 
@@ -42,8 +42,8 @@
 .victory-btn {
   font-size: 2.2vw;
   font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
-  color: #fff;
+  font-family: 'Creepster', 'Arial Black', cursive;
+  color: #ffcc88;
   background: linear-gradient(180deg, #cc5500 0%, #993300 100%);
   border: 0.3vw solid #ffd700;
   border-radius: 0.8vw;
@@ -96,8 +96,8 @@
 
 .gameover-btn {
   font-size: 2.4vw; font-weight: 900;
-  font-family: 'Arial Black', Arial, sans-serif;
-  color: #fff;
+  font-family: 'Creepster', 'Arial Black', cursive;
+  color: #ffcc88;
   background: linear-gradient(180deg, #880000 0%, #550000 100%);
   border: 0.3vw solid #cc0000;
   border-radius: 0.8vw;
