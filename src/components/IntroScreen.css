@@ -1,0 +1,248 @@
+.intro-screen {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Sky */
+.intro-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    #0a3870 0%,
+    #1a6abf 18%,
+    #3a9ad4 40%,
+    #f0a830 68%,
+    #e07010 82%,
+    #c05008 100%
+  );
+}
+
+/* Sun */
+.intro-sun {
+  position: absolute;
+  width: 11vw; height: 11vw;
+  background: radial-gradient(circle, #fffde7 10%, #ffd700 40%, #ff9000 75%, rgba(255,100,0,0) 100%);
+  border-radius: 50%;
+  top: 7%; right: 14%;
+  box-shadow: 0 0 5vw 2vw rgba(255,210,0,0.6), 0 0 10vw 5vw rgba(255,140,0,0.3);
+}
+
+.intro-sun-rays {
+  position: absolute;
+  width: 18vw; height: 18vw;
+  top: 3.5%; right: 10.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255,240,100,0.0) 35%,
+    rgba(255,200,50,0.18) 50%,
+    rgba(255,150,0,0.08) 65%,
+    rgba(255,100,0,0) 80%
+  );
+  animation: introSunPulse 2.5s ease-in-out infinite alternate;
+}
+@keyframes introSunPulse {
+  from { transform: scale(1); opacity: 0.8; }
+  to   { transform: scale(1.1); opacity: 1; }
+}
+
+/* Ground */
+.intro-ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 31%;
+  background: linear-gradient(180deg, #d4a050 0%, #b07830 45%, #8a6018 100%);
+}
+
+/* Dunes */
+.intro-dune {
+  position: absolute;
+  border-radius: 50%;
+}
+.intro-dune-back1 { bottom: 28%; left: -6%; width: 44%; height: 14%; background: #c89050; }
+.intro-dune-back2 { bottom: 27%; right: -6%; width: 52%; height: 16%; background: #be8848; }
+.intro-dune-front1 { bottom: 29%; left: 22%; width: 28%; height: 10%; background: #d4a060; }
+.intro-dune-front2 { bottom: 28%; right: 16%; width: 25%; height: 9%; background: #cc9858; }
+
+/* Cacti */
+.intro-cactus { position: absolute; bottom: 30%; }
+.intro-cactus-left  { left: 7%;  }
+.intro-cactus-right { right: 9%; transform: scaleX(-1); }
+.intro-cactus-far   { left: 62%; bottom: 31%; }
+
+.ic-body {
+  width: 2.4vw; height: 10vh;
+  background: linear-gradient(180deg, #3a7a10 0%, #2a5a08 100%);
+  border-radius: 1.1vw 1.1vw 0.7vw 0.7vw;
+  margin: 0 auto;
+  position: relative;
+}
+.ic-body-small { width: 1.6vw; height: 6vh; }
+
+.ic-arm {
+  position: absolute;
+  width: 2vw; height: 3.8vh;
+  background: #2d6010;
+  border-radius: 0.9vw;
+  top: 32%;
+}
+.ic-arm-l  { left: -1.8vw;  transform: rotate(-32deg); }
+.ic-arm-r  { right: -1.8vw; transform: rotate(32deg); }
+.ic-arm-small { width: 1.4vw; height: 2.5vh; }
+
+/* Rocks */
+.intro-rock {
+  position: absolute;
+  bottom: 29%;
+  background: radial-gradient(ellipse, #a08060 20%, #806040 80%);
+  border-radius: 50% 50% 42% 42%;
+}
+.intro-rock1 { width: 4.5vw; height: 2.5vw; left: 24%; }
+.intro-rock2 { width: 3vw;   height: 1.8vw; right: 27%; }
+
+/* Player monster */
+.intro-monster {
+  position: absolute;
+  bottom: 30.5%;
+  left: 18%;
+  transform: translateX(-160%);
+  transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.intro-monster.intro-monster-in { transform: translateX(0); }
+
+.im-head {
+  width: 3.4vw; height: 3.1vw;
+  background: linear-gradient(180deg, #1a8844 0%, #136633 100%);
+  border-radius: 50% 50% 42% 42%;
+  position: relative;
+  margin: 0 auto;
+}
+.im-brow {
+  position: absolute;
+  width: 0.75vw; height: 0.22vw;
+  background: #0a3820;
+  top: 16%;
+}
+.im-brow-l { left: 14%; transform: rotate(20deg); }
+.im-brow-r { right: 14%; transform: rotate(-20deg); }
+
+.im-eye {
+  position: absolute;
+  width: 0.88vw; height: 0.88vw;
+  background: #ffffcc;
+  border-radius: 50%;
+  top: 28%;
+}
+.im-eye-l { left: 13%; }
+.im-eye-r { right: 13%; }
+
+.im-mouth {
+  position: absolute;
+  bottom: 11%; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 0.18vw;
+  background: #0a2010;
+  padding: 0.1vw 0.3vw 0;
+  border-radius: 0 0 0.3vw 0.3vw;
+}
+.im-fang {
+  width: 0; height: 0;
+  border-left: 0.28vw solid transparent;
+  border-right: 0.28vw solid transparent;
+  border-top: 0.5vw solid #fff;
+}
+
+.im-body {
+  width: 2.8vw; height: 2.4vw;
+  background: linear-gradient(180deg, #1a8844 0%, #136633 100%);
+  border-radius: 0.4vw;
+  margin: 0 auto;
+  position: relative;
+}
+.im-gun {
+  position: absolute;
+  right: -3vw; top: 28%;
+  display: flex; align-items: center;
+}
+.im-barrel {
+  width: 3vw; height: 0.55vw;
+  background: linear-gradient(180deg, #666 0%, #333 100%);
+  border-radius: 0 0.3vw 0.3vw 0;
+}
+
+.im-legs { display: flex; justify-content: center; gap: 0.35vw; }
+.im-leg {
+  width: 0.85vw; height: 1.4vw;
+  background: #136633;
+  border-radius: 0 0 0.35vw 0.35vw;
+}
+.im-leg-l { border-radius: 0 0 0.1vw 0.35vw; }
+.im-leg-r { border-radius: 0 0 0.35vw 0.1vw; }
+
+/* Title */
+.intro-title-wrap {
+  position: absolute;
+  top: 7%; left: 0; right: 0;
+  text-align: center;
+  transform: translateY(-110%);
+  opacity: 0;
+  transition: transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.75s;
+}
+.intro-title-wrap.intro-title-in { transform: translateY(0); opacity: 1; }
+
+.intro-title {
+  font-size: 7.5vw;
+  font-weight: 900;
+  color: #ffd700;
+  text-shadow:
+    0 0 2vw #ff8800,
+    0 0 5vw #ff5500,
+    0 5px 0 #cc6600,
+    0 10px 0 #aa4400,
+    5px 5px 10px rgba(0,0,0,0.8);
+  letter-spacing: 0.07em;
+}
+
+.intro-subtitle {
+  font-size: 2.9vw;
+  color: #ff9922;
+  text-shadow: 0 0 1.5vw #ff4400, 2px 2px 4px rgba(0,0,0,0.8);
+  letter-spacing: 0.35em;
+  margin-top: 0.6vh;
+}
+
+/* Start button */
+.intro-start-btn {
+  position: absolute;
+  bottom: 12%; left: 50%;
+  transform: translateX(-50%);
+  font-size: 3vw;
+  font-weight: 900;
+  font-family: 'Arial Black', Arial, sans-serif;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6600 0%, #cc3300 100%);
+  border: 0.3vw solid #ffd700;
+  border-radius: 0.8vw;
+  padding: 1.5vh 4.5vw;
+  cursor: pointer;
+  letter-spacing: 0.15em;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  animation: introStartPulse 0.9s ease-in-out infinite alternate;
+}
+.intro-start-btn:hover { background: linear-gradient(180deg, #ff8800 0%, #ff4400 100%); }
+
+@keyframes introStartPulse {
+  from { box-shadow: 0 0 1.5vw rgba(255,150,0,0.6), 0 4px 8px rgba(0,0,0,0.4); transform: translateX(-50%) scale(1); }
+  to   { box-shadow: 0 0 3.5vw rgba(255,150,0,0.95), 0 4px 8px rgba(0,0,0,0.4); transform: translateX(-50%) scale(1.04); }
+}
+
+/* Controls hint */
+.intro-controls {
+  position: absolute;
+  bottom: 4%; left: 0; right: 0;
+  text-align: center;
+  font-size: 1.4vw;
+  color: rgba(255,255,255,0.65);
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+  letter-spacing: 0.1em;
+}

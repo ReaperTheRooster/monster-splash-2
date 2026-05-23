@@ -1,0 +1,80 @@
+import React, { useEffect, useState } from 'react';
+import './IntroScreen.css';
+
+export default function IntroScreen({ onStart }) {
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase(1), 300);
+    const t2 = setTimeout(() => setPhase(2), 1100);
+    const t3 = setTimeout(() => setPhase(3), 2400);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, []);
+
+  return (
+    <div className="intro-screen">
+      <div className="intro-sky" />
+      <div className="intro-sun" />
+      <div className="intro-sun-rays" />
+
+      <div className="intro-dune intro-dune-back1" />
+      <div className="intro-dune intro-dune-back2" />
+      <div className="intro-dune intro-dune-front1" />
+      <div className="intro-dune intro-dune-front2" />
+      <div className="intro-ground" />
+
+      <div className="intro-cactus intro-cactus-left">
+        <div className="ic-body" />
+        <div className="ic-arm ic-arm-l" />
+        <div className="ic-arm ic-arm-r" />
+      </div>
+      <div className="intro-cactus intro-cactus-right">
+        <div className="ic-body" />
+        <div className="ic-arm ic-arm-l" />
+      </div>
+      <div className="intro-cactus intro-cactus-far">
+        <div className="ic-body ic-body-small" />
+        <div className="ic-arm ic-arm-r ic-arm-small" />
+      </div>
+
+      <div className="intro-rock intro-rock1" />
+      <div className="intro-rock intro-rock2" />
+
+      <div className={`intro-monster ${phase >= 2 ? 'intro-monster-in' : ''}`}>
+        <div className="im-head">
+          <div className="im-brow im-brow-l" />
+          <div className="im-brow im-brow-r" />
+          <div className="im-eye im-eye-l" />
+          <div className="im-eye im-eye-r" />
+          <div className="im-mouth">
+            <div className="im-fang" /><div className="im-fang" />
+          </div>
+        </div>
+        <div className="im-body">
+          <div className="im-gun">
+            <div className="im-barrel" />
+          </div>
+        </div>
+        <div className="im-legs">
+          <div className="im-leg im-leg-l" />
+          <div className="im-leg im-leg-r" />
+        </div>
+      </div>
+
+      <div className={`intro-title-wrap ${phase >= 1 ? 'intro-title-in' : ''}`}>
+        <div className="intro-title">MONSTER SPLASH 2</div>
+        <div className="intro-subtitle">DESERT STORM</div>
+      </div>
+
+      {phase >= 3 && (
+        <button className="intro-start-btn" onClick={onStart}>
+          PRESS START
+        </button>
+      )}
+
+      <div className="intro-controls">
+        ARROW KEYS / WASD: Move &nbsp;|&nbsp; SPACE: Shoot &nbsp;|&nbsp; ENTER: Missile (×2)
+      </div>
+    </div>
+  );
+}
