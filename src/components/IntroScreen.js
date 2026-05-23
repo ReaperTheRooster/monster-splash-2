@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './IntroScreen.css';
 
-export default function IntroScreen({ onStart }) {
+export default function IntroScreen({ onStart, onSkipTo }) {
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
@@ -100,6 +100,18 @@ export default function IntroScreen({ onStart }) {
       <div className="intro-controls">
         ARROW KEYS / WASD: Move &nbsp;|&nbsp; SPACE: Shoot &nbsp;|&nbsp; ENTER: Missile (×2)
       </div>
+
+      {onSkipTo && (
+        <div className="intro-dev-panel">
+          <span className="intro-dev-label">DEV SKIP:</span>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level1intro')}>L1 Intro</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level1')}>Level 1</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('sunexplode')}>Sun</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level2intro')}>L2 Intro</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level2')}>Level 2</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('victory')}>Victory</button>
+        </div>
+      )}
     </div>
   );
 }

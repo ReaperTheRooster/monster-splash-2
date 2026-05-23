@@ -157,6 +157,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
 
   useEffect(() => {
     const chuckTimers = {};
+    const flipTimers  = {};
 
     const addPopup = (x, y, text, big = false) => {
       const p = { id: uid(), x, y, text, big };
@@ -200,7 +201,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       }
       let b = true;
       blinkRef.current = setInterval(() => { b = !b; setBlinkOn(b); }, 120);
-      setTimeout(() => { clearInterval(blinkRef.current); setBlinkOn(true); invulRef.current = false; }, 1200);
+      setTimeout(() => { clearInterval(blinkRef.current); setBlinkOn(true); invulRef.current = false; }, 1380);
     };
 
     const loop = (ts) => {
@@ -253,7 +254,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           if (other.id === m.id) continue;
           const sdx = nx - other.x, sdy = ny - other.y;
           const sd  = Math.sqrt(sdx * sdx + sdy * sdy);
-          if (sd < 8 && sd > 0.01) { nx += (sdx / sd) * 0.07; ny += (sdy / sd) * 0.07; }
+          if (sd < 8 && sd > 0.01) { const push = ((8 - sd) / 8) * 0.14; nx += (sdx / sd) * push; ny += (sdy / sd) * push; }
         }
 
         if (!chuckTimers[m.id]) chuckTimers[m.id] = ts + 800 + Math.random() * 1200;
@@ -261,10 +262,24 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           chuckTimers[m.id] = ts;
           if (dist > 2) {
             const baseAngle = Math.atan2(dy, dx);
-            const spread = (Math.random() - 0.5) * 0.45;
-            const a = baseAngle + spread;
-            newChucks.push({ id: uid(), x: nx, y: ny, vx: Math.cos(a) * CHUCK_SPEED, vy: Math.sin(a) * CHUCK_SPEED });
+            const a1 = baseAngle + (Math.random() - 0.5) * 0.3;
+            const a2 = baseAngle + (Math.random() > 0.5 ? 1 : -1) * (0.9 + Math.random() * 0.8);
+            newChucks.push(
+              { id: uid(), x: nx, y: ny, vx: Math.cos(a1) * CHUCK_SPEED, vy: Math.sin(a1) * CHUCK_SPEED },
+              { id: uid(), x: nx, y: ny, vx: Math.cos(a2) * CHUCK_SPEED, vy: Math.sin(a2) * CHUCK_SPEED },
+            );
           }
+        }
+
+        if (!flipTimers[m.id]) flipTimers[m.id] = ts + 1200 + Math.random() * 2500;
+        if (ts > flipTimers[m.id] && !m.flipping) {
+          flipTimers[m.id] = ts + 2200 + Math.random() * 2500;
+          const mid = m.id;
+          setTimeout(() => {
+            monkeysRef.current = monkeysRef.current.map(mk => mk.id === mid ? { ...mk, flipping: false } : mk);
+            setMonkeys([...monkeysRef.current]);
+          }, 580);
+          return { ...m, x: nx, y: ny, flipping: true };
         }
         return { ...m, x: nx, y: ny };
       });
@@ -379,7 +394,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
         if (splatData.length > 0) {
           setBloodSplats(sp => [...sp, ...splatData]);
           const splatIds = splatData.map(d => d.splatId);
-          setTimeout(() => setBloodSplats(sp => sp.filter(s => !splatIds.includes(s.splatId))), 8000);
+          setTimeout(() => setBloodSplats(sp => sp.filter(s => !splatIds.includes(s.splatId))), 3000);
         }
 
         // Gib particles
@@ -406,7 +421,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           addPopup(mk.x, mk.y - 4, `+${100 * multiplier}`);
         });
 
-        allDead.forEach(id => delete chuckTimers[id]);
+        allDead.forEach(id => { delete chuckTimers[id]; delete flipTimers[id]; });
         bulletsRef.current  = bulletsRef.current.filter(b => !usedBullets.has(b.id));
         missilesRef.current = missilesRef.current.filter(m => !usedMissiles.has(m.id));
         monkeysRef.current  = monkeysRef.current.filter(mk => !allDead.has(mk.id));
@@ -576,7 +591,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       {/* Live monkeys */}
       {monkeys.map(m => (
         <div key={m.id}
-          className={`l2-monkey${m.injured ? ' l2-monkey-injured' : ''}`}
+          className={`l2-monkey${m.injured ? ' l2-monkey-injured' : ''}${m.flipping ? ' l2-monkey-flip' : ''}`}
           style={{
             left: `${m.x}%`, top: `${m.y}%`,
             transform: `translate(-50%,-50%) scaleX(${m.x < playerRef.current.x ? 1 : -1})`,
@@ -592,7 +607,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
 
       {/* Player */}
       <div
-        className={`l2-player${isHurt ? ' l2-player-hurt' : ''}`}
+        className={`l2-player${isHurt ? ' l2-player-hurt' : ''}${playerWalk ? ' walk-active' : ''}`}
         style={{
           left:      `${playerPos.x}%`,
           top:       `${playerPos.y}%`,
@@ -622,8 +637,8 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           </div>
         </div>
         <div className="l2p-legs">
-          <div className={`l2p-leg l${playerWalk ? ' walk-l' : ''}`} />
-          <div className={`l2p-leg r${playerWalk ? ' walk-r' : ''}`} />
+          <div className="l2p-leg l" />
+          <div className="l2p-leg r" />
         </div>
       </div>
 

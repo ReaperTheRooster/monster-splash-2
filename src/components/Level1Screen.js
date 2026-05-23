@@ -193,7 +193,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       }
       let b = true;
       blinkRef.current = setInterval(() => { b = !b; setBlinkOn(b); }, 120);
-      setTimeout(() => { clearInterval(blinkRef.current); setBlinkOn(true); invulRef.current = false; }, 1200);
+      setTimeout(() => { clearInterval(blinkRef.current); setBlinkOn(true); invulRef.current = false; }, 1380);
     };
 
     const loop = (ts) => {
@@ -246,7 +246,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           if (other.id === s.id) continue;
           const sdx = nx - other.x, sdy = ny - other.y;
           const sd  = Math.sqrt(sdx * sdx + sdy * sdy);
-          if (sd < 8 && sd > 0.01) { nx += (sdx / sd) * 0.07; ny += (sdy / sd) * 0.07; }
+          if (sd < 8 && sd > 0.01) { const push = ((8 - sd) / 8) * 0.14; nx += (sdx / sd) * push; ny += (sdy / sd) * push; }
         }
 
         if (!venomTimers[s.id]) venomTimers[s.id] = ts + 800 + Math.random() * 1200;
@@ -254,7 +254,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           venomTimers[s.id] = ts;
           if (dist > 2) {
             const baseAngle = Math.atan2(dy, dx);
-            [-0.42, 0, 0.42].forEach(offset => {
+            [-0.35, 0.35].forEach(offset => {
               const a = baseAngle + offset;
               newVenom.push({ id: uid(), x: nx, y: ny, vx: Math.cos(a) * VENOM_SPEED, vy: Math.sin(a) * VENOM_SPEED });
             });
@@ -373,7 +373,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         if (splatData.length > 0) {
           setBloodSplats(sp => [...sp, ...splatData]);
           const splatIds = splatData.map(d => d.splatId);
-          setTimeout(() => setBloodSplats(sp => sp.filter(s => !splatIds.includes(s.splatId))), 8000);
+          setTimeout(() => setBloodSplats(sp => sp.filter(s => !splatIds.includes(s.splatId))), 3000);
         }
 
         // Gib particles
@@ -548,7 +548,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       {dyingSnakes.map(s => (
         <div key={s.dieId} className="l1-snake-dying-wrap" style={{
           left: `${s.x}%`, top: `${s.y}%`,
-          transform: `translate(-50%,-50%) scaleX(${s.dir})`,
+          transform: `translate(-50%,-50%) scaleX(${s.dir}) scale(0.9)`,
         }}>
           <div className="l1-snake l1-snake-dying">{snakeBody}</div>
         </div>
@@ -560,7 +560,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           className={`l1-snake${s.injured ? ' l1-snake-injured' : ''}`}
           style={{
             left: `${s.x}%`, top: `${s.y}%`,
-            transform: `translate(-50%,-50%) scaleX(${s.x < playerRef.current.x ? 1 : -1})`,
+            transform: `translate(-50%,-50%) scaleX(${s.x < playerRef.current.x ? 1 : -1}) scale(0.9)`,
             filter: [
               phase >= 2     ? 'drop-shadow(0 0 0.9vw rgba(255,30,0,0.9))' : '',
               s.injured      ? 'drop-shadow(0 0 0.6vw rgba(255,160,0,0.9))' : '',
@@ -573,7 +573,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
 
       {/* Player */}
       <div
-        className={`l1-player${isHurt ? ' l1-player-hurt' : ''}`}
+        className={`l1-player${isHurt ? ' l1-player-hurt' : ''}${playerWalk ? ' walk-active' : ''}`}
         style={{
           left:      `${playerPos.x}%`,
           top:       `${playerPos.y}%`,
@@ -603,8 +603,8 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           </div>
         </div>
         <div className="l1p-legs">
-          <div className={`l1p-leg l${playerWalk ? ' walk-l' : ''}`} />
-          <div className={`l1p-leg r${playerWalk ? ' walk-r' : ''}`} />
+          <div className="l1p-leg l" />
+          <div className="l1p-leg r" />
         </div>
       </div>
 

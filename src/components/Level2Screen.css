@@ -216,6 +216,18 @@
 }
 .l2-monkey-dying .l2mk-flying { animation: none; }
 
+/* Flip attack */
+.l2-monkey-flip .l2mk-flying {
+  animation: l2MonkeyFlip 0.55s ease-in-out forwards;
+}
+@keyframes l2MonkeyFlip {
+  0%   { transform: translateY(0)       rotate(0deg); }
+  35%  { transform: translateY(-2.2vw)  rotate(150deg); }
+  65%  { transform: translateY(-1.4vw)  rotate(300deg); }
+  85%  { transform: translateY(-0.3vw)  rotate(360deg); }
+  100% { transform: translateY(0)       rotate(360deg); }
+}
+
 /* Death animation */
 .l2-monkey-dying-wrap {
   position: absolute; pointer-events: none; z-index: 7;
@@ -342,13 +354,14 @@
 .l2mk-arm::after {
   content: '';
   position: absolute;
-  width: 0.48vw; height: 1.7vw;
-  background: linear-gradient(180deg, #9a6420 0%, #6a4010 100%);
-  border-radius: 0.2vw;
-  top: -0.55vw;
+  width: 0.55vw; height: 2.4vw;
+  background: linear-gradient(180deg, #c88830 0%, #9a6420 45%, #6a4010 100%);
+  border-radius: 0.25vw;
+  top: -0.85vw;
+  box-shadow: 0 0 0.3vw rgba(0,0,0,0.6), inset 0 0 0.15vw rgba(255,200,80,0.3);
 }
-.l2mk-arm.l::after { left:  -0.2vw; }
-.l2mk-arm.r::after { right: -0.2vw; }
+.l2mk-arm.l::after { left:  -0.25vw; }
+.l2mk-arm.r::after { right: -0.25vw; }
 
 /* Tail */
 .l2mk-tail {
@@ -460,8 +473,10 @@
 .l2p-leg.r { border-radius: 0 0 0.35vw 0.1vw; }
 @keyframes l2WalkL { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
 @keyframes l2WalkR { 0%, 100% { transform: rotate(13deg);  } 50% { transform: rotate(-13deg); } }
-.l2p-leg.l.walk-l { animation: l2WalkL 0.22s linear infinite; }
-.l2p-leg.r.walk-r { animation: l2WalkR 0.22s linear infinite; }
+.l2p-leg.l { animation: l2WalkL 0.22s linear infinite; animation-play-state: paused; }
+.l2p-leg.r { animation: l2WalkR 0.22s linear infinite; animation-play-state: paused; }
+.l2-player.walk-active .l2p-leg.l,
+.l2-player.walk-active .l2p-leg.r { animation-play-state: running; }
 
 .l2-player-hurt .l2p-head,
 .l2-player-hurt .l2p-body,

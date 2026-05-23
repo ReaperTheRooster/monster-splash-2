@@ -503,8 +503,10 @@
 .l1p-leg.r { border-radius: 0 0 0.35vw 0.1vw; }
 @keyframes l1WalkL { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
 @keyframes l1WalkR { 0%, 100% { transform: rotate(13deg);  } 50% { transform: rotate(-13deg); } }
-.l1p-leg.l.walk-l { animation: l1WalkL 0.22s linear infinite; }
-.l1p-leg.r.walk-r { animation: l1WalkR 0.22s linear infinite; }
+.l1p-leg.l { animation: l1WalkL 0.22s linear infinite; animation-play-state: paused; }
+.l1p-leg.r { animation: l1WalkR 0.22s linear infinite; animation-play-state: paused; }
+.l1-player.walk-active .l1p-leg.l,
+.l1-player.walk-active .l1p-leg.r { animation-play-state: running; }
 
 /* hit flash */
 .l1-player-hurt .l1p-head,

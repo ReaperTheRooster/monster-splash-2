@@ -270,6 +270,35 @@
   letter-spacing: 0.1em;
 }
 
+/* Dev panel */
+.intro-dev-panel {
+  position: absolute;
+  bottom: 1.2%; right: 1.5%;
+  display: flex; align-items: center; gap: 0.4vw;
+  z-index: 30;
+}
+.intro-dev-label {
+  font-size: 0.9vw; font-weight: 900;
+  color: rgba(255,220,80,0.7);
+  letter-spacing: 0.08em;
+  margin-right: 0.2vw;
+}
+.intro-dev-btn {
+  background: rgba(0,0,0,0.55);
+  border: 1px solid rgba(255,200,50,0.4);
+  color: rgba(255,220,100,0.85);
+  font-size: 0.85vw; font-weight: 700;
+  padding: 0.2vw 0.55vw;
+  border-radius: 0.25vw;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.12s, border-color 0.12s;
+}
+.intro-dev-btn:hover {
+  background: rgba(255,180,0,0.2);
+  border-color: rgba(255,200,50,0.8);
+}
+
 /* Stars */
 .intro-stars {
   position: absolute;

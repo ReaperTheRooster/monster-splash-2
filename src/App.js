@@ -18,7 +18,7 @@ function App() {
 
   return (
     <div className="app">
-      {screen === 'intro'       && <IntroScreen  onStart={() => setScreen('level1intro')} />}
+      {screen === 'intro'       && <IntroScreen  onStart={() => setScreen('level1intro')} onSkipTo={setScreen} />}
       {screen === 'level1intro' && <Level1Intro  onComplete={() => setScreen('level1')} />}
       {screen === 'level1'      && (
         <Level1Screen
