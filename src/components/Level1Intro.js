@@ -38,7 +38,18 @@ export default function Level1Intro({ onComplete }) {
 
       <div className={`l1i-monster ${phase >= 2 ? 'l1i-monster-in' : ''}`}>
         <div className="l1im-head">
-          <div className="l1im-eye l" /><div className="l1im-eye r" />
+          <div className="l1im-brow l" />
+          <div className="l1im-brow r" />
+          <div className="l1im-eye l"><div className="l1im-pupil" /></div>
+          <div className="l1im-eye r"><div className="l1im-pupil" /></div>
+          <div className="l1im-mouth">
+            <div className="l1im-teeth-row">
+              <div className="l1im-fang" /><div className="l1im-fang" />
+            </div>
+            <div className="l1im-teeth-row">
+              <div className="l1im-tooth-b" /><div className="l1im-tooth-b" />
+            </div>
+          </div>
         </div>
         <div className="l1im-body">
           <div className="l1im-gun" />

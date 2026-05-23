@@ -14,10 +14,11 @@ const EXPLOSION_RADIUS    = 16;
 const MAX_EXPLOSION_KILLS = 3;
 const VENOM_SPEED         = 0.85;
 
-// Phase thresholds: phase 0 = 0–4 kills, 1 = 5–9, 2 = 10–14
-const SNAKE_BASE_SPEEDS = [0.044, 0.058, 0.074];
+const SNAKE_BASE_SPEEDS = [0.050, 0.066, 0.084];
 const VENOM_INTERVALS   = [2600, 2000, 1550];
 const SPAWN_COOLDOWNS   = [1900, 1500, 1150];
+
+const GIB_COLORS = ['#ee0000','#cc0000','#aa0000','#dd1100','#881100','#ff2200'];
 
 let _id = 1;
 const uid = () => _id++;
@@ -47,6 +48,8 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
   const [missilesLeft, setMissilesLeft] = useState(MISSILES_PER_LEVEL);
   const [explosions,   setExplosions]   = useState([]);
   const [dyingSnakes,  setDyingSnakes]  = useState([]);
+  const [bloodSplats,  setBloodSplats]  = useState([]);
+  const [gibs,         setGibs]         = useState([]);
   const [popups,       setPopups]       = useState([]);
   const [streakMsg,    setStreakMsg]     = useState('');
   const [streakKey,    setStreakKey]     = useState(0);
@@ -59,6 +62,8 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
   const [blinkOn,      setBlinkOn]      = useState(true);
   const [muzzle,       setMuzzle]       = useState(false);
   const [levelClear,   setLevelClear]   = useState(false);
+  const [showBubble,   setShowBubble]   = useState(false);
+  const [bubbleKey,    setBubbleKey]    = useState(0);
 
   const snakesRef        = useRef([]);
   const bulletsRef       = useRef([]);
@@ -72,6 +77,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
   const enterRef         = useRef(false);
   const livesRef         = useRef(3);
   const killsRef         = useRef(0);
+  const scoreRef         = useRef(0);
   const invulRef         = useRef(false);
   const gameOverRef      = useRef(false);
   const clearRef         = useRef(false);
@@ -85,7 +91,6 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
   const shakeTimerRef    = useRef(null);
   const phaseTimerRef    = useRef(null);
 
-  // Keyboard
   useEffect(() => {
     const fireBullet = () => {
       if (gameOverRef.current || clearRef.current) return;
@@ -110,6 +115,9 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       missilesLeftRef.current -= 1;
       setMissilesLeft(missilesLeftRef.current);
       sfxMissileLaunch();
+      setShowBubble(true);
+      setBubbleKey(k => k + 1);
+      setTimeout(() => setShowBubble(false), 1800);
     };
 
     const onDown = (e) => {
@@ -140,7 +148,6 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
     };
   }, []);
 
-  // Game loop — spawn is handled here for dynamic difficulty
   useEffect(() => {
     const venomTimers = {};
 
@@ -181,7 +188,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       setLives(nl);
       if (nl <= 0) {
         gameOverRef.current = true;
-        setTimeout(onGameOver, 900);
+        setTimeout(() => onGameOver(scoreRef.current), 900);
         return;
       }
       let b = true;
@@ -196,7 +203,6 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       const p     = playerRef.current;
       const phase = getPhase(killsRef.current);
 
-      // Phase transition alerts
       if (phase !== lastPhaseRef.current) {
         lastPhaseRef.current = phase;
         const msgs = ['', 'SNAKES SPEED UP!', 'MAXIMUM DANGER!'];
@@ -207,19 +213,17 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         }
       }
 
-      // Dynamic snake spawn
       if (ts - lastSpawnRef.current >= SPAWN_COOLDOWNS[phase] &&
           snakesRef.current.length < MAX_SNAKES &&
           killsRef.current < GOAL) {
         lastSpawnRef.current = ts;
         const pos = spawnPos();
         const spd = SNAKE_BASE_SPEEDS[phase] + (Math.random() - 0.5) * 0.01;
-        const s   = { id: uid(), x: pos.x, y: pos.y, speed: spd };
+        const s   = { id: uid(), x: pos.x, y: pos.y, speed: spd, hp: 2 };
         snakesRef.current = [...snakesRef.current, s];
         setSnakes([...snakesRef.current]);
       }
 
-      // Player movement
       let moved = false;
       if (keys['ArrowLeft']  || keys['KeyA']) { p.x = Math.max(3,  p.x - PLAYER_SPEED); dirRef.current = -1; moved = true; }
       if (keys['ArrowRight'] || keys['KeyD']) { p.x = Math.min(93, p.x + PLAYER_SPEED); dirRef.current =  1; moved = true; }
@@ -228,7 +232,6 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       if (moved) { setPlayerPos({ x: p.x, y: p.y }); setPlayerDir(dirRef.current); }
       setPlayerWalk(moved);
 
-      // Move snakes + venom fire + separation
       const venomInterval = VENOM_INTERVALS[phase];
       const newVenom = [];
       snakesRef.current = snakesRef.current.map(s => {
@@ -250,24 +253,25 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         if (ts - venomTimers[s.id] >= venomInterval) {
           venomTimers[s.id] = ts;
           if (dist > 2) {
-            newVenom.push({ id: uid(), x: nx, y: ny, vx: (dx / dist) * VENOM_SPEED, vy: (dy / dist) * VENOM_SPEED });
+            const baseAngle = Math.atan2(dy, dx);
+            [-0.42, 0, 0.42].forEach(offset => {
+              const a = baseAngle + offset;
+              newVenom.push({ id: uid(), x: nx, y: ny, vx: Math.cos(a) * VENOM_SPEED, vy: Math.sin(a) * VENOM_SPEED });
+            });
           }
         }
         return { ...s, x: nx, y: ny };
       });
       if (newVenom.length) venomRef.current = [...venomRef.current, ...newVenom];
 
-      // Move bullets
       bulletsRef.current = bulletsRef.current
         .map(b => ({ ...b, x: b.x + b.vx, y: b.y + b.vy }))
         .filter(b => b.x > -2 && b.x < 102 && b.y > -2 && b.y < 102);
 
-      // Move venom
       venomRef.current = venomRef.current
         .map(v => ({ ...v, x: v.x + v.vx, y: v.y + v.vy }))
         .filter(v => v.x > -2 && v.x < 102 && v.y > -2 && v.y < 102);
 
-      // Move missiles (heat-seeking)
       missilesRef.current = missilesRef.current
         .map(m => {
           if (snakesRef.current.length === 0) return { ...m, x: m.x + m.vx, y: m.y + m.vy };
@@ -292,15 +296,29 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       // Collision detection
       const deadFromBullets    = new Set();
       const deadFromExplosions = new Set();
-      const usedBullets  = new Set();
-      const usedMissiles = new Set();
+      const hurtFromBullets    = new Set();
+      const hurtBullets        = new Set();
+      const usedBullets        = new Set();
+      const usedMissiles       = new Set();
 
       for (const b of bulletsRef.current) {
         for (const s of snakesRef.current) {
-          if (deadFromBullets.has(s.id)) continue;
+          if (deadFromBullets.has(s.id) || hurtFromBullets.has(s.id)) continue;
           const dx = b.x - s.x, dy = b.y - s.y;
-          if (Math.sqrt(dx * dx + dy * dy) < 6) { deadFromBullets.add(s.id); usedBullets.add(b.id); }
+          if (Math.sqrt(dx * dx + dy * dy) < 6) {
+            if ((s.hp || 2) > 1) { hurtFromBullets.add(s.id); hurtBullets.add(b.id); }
+            else                 { deadFromBullets.add(s.id);  usedBullets.add(b.id); }
+          }
         }
+      }
+
+      // First-hit injury: slow snake, mark injured, consume bullet
+      if (hurtFromBullets.size > 0) {
+        sfxBulletHit();
+        snakesRef.current = snakesRef.current.map(s =>
+          hurtFromBullets.has(s.id) ? { ...s, hp: 1, speed: s.speed * 0.6, injured: true } : s
+        );
+        bulletsRef.current = bulletsRef.current.filter(b => !hurtBullets.has(b.id));
       }
 
       for (const m of missilesRef.current) {
@@ -328,7 +346,17 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       if (allDead.size > 0) {
         const pg = playerRef.current;
 
-        // Death visuals — flash + shrink animation
+        // Streak (before popups so we have the multiplier)
+        recentKillsRef.current.push(...Array(allDead.size).fill(ts));
+        recentKillsRef.current = recentKillsRef.current.filter(t => ts - t < 2200);
+        const streak = recentKillsRef.current.length;
+        const multiplier = streak >= 3 ? 3 : streak >= 2 ? 2 : 1;
+        if      (streak >= 8) showStreak('EXTINCTION!!!');
+        else if (streak >= 5) showStreak('MASSACRE!');
+        else if (streak >= 3) showStreak('TRIPLE KILL! 3×');
+        else if (streak >= 2) showStreak('DOUBLE KILL! 2×');
+
+        // Death visuals
         const dyingData = snakesRef.current
           .filter(s => allDead.has(s.id))
           .map(s => ({ dieId: uid(), x: s.x, y: s.y, dir: s.x < pg.x ? 1 : -1 }));
@@ -338,20 +366,39 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           setTimeout(() => setDyingSnakes(ds => ds.filter(d => !dieIds.includes(d.dieId))), 450);
         }
 
-        // Score popups for bullet kills
+        // Blood splats — persistent 8 seconds
+        const splatData = snakesRef.current
+          .filter(s => allDead.has(s.id))
+          .map(s => ({ splatId: uid(), x: s.x, y: s.y, rot: Math.floor(Math.random() * 360) }));
+        if (splatData.length > 0) {
+          setBloodSplats(sp => [...sp, ...splatData]);
+          const splatIds = splatData.map(d => d.splatId);
+          setTimeout(() => setBloodSplats(sp => sp.filter(s => !splatIds.includes(s.splatId))), 8000);
+        }
+
+        // Gib particles
+        const newGibs = [];
+        snakesRef.current.filter(s => allDead.has(s.id)).forEach(s => {
+          for (let i = 0; i < 7; i++) {
+            const angle = (i / 7) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+            const speed = 4 + Math.random() * 9;
+            newGibs.push({ id: uid(), x: s.x, y: s.y,
+              vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+              size: 0.35 + Math.random() * 0.75,
+              color: GIB_COLORS[Math.floor(Math.random() * GIB_COLORS.length)] });
+          }
+        });
+        if (newGibs.length > 0) {
+          setGibs(gs => [...gs, ...newGibs]);
+          const gibIds = newGibs.map(g => g.id);
+          setTimeout(() => setGibs(gs => gs.filter(g => !gibIds.includes(g.id))), 800);
+        }
+
+        // Score popups with multiplier
         snakesRef.current.filter(s => deadFromBullets.has(s.id)).forEach(s => {
           sfxBulletHit();
-          addPopup(s.x, s.y - 4, '+100');
+          addPopup(s.x, s.y - 4, `+${100 * multiplier}`);
         });
-
-        // Kill streak tracking
-        recentKillsRef.current.push(...Array(allDead.size).fill(ts));
-        recentKillsRef.current = recentKillsRef.current.filter(t => ts - t < 2200);
-        const streak = recentKillsRef.current.length;
-        if      (streak >= 8) showStreak('EXTINCTION!!!');
-        else if (streak >= 5) showStreak('MASSACRE!');
-        else if (streak >= 3) showStreak('TRIPLE KILL!');
-        else if (streak >= 2) showStreak('DOUBLE KILL!');
 
         allDead.forEach(id => delete venomTimers[id]);
         bulletsRef.current  = bulletsRef.current.filter(b => !usedBullets.has(b.id));
@@ -361,20 +408,20 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         const nk = killsRef.current + allDead.size;
         killsRef.current = nk;
         setKillCount(nk);
-        setScore(sc => sc + allDead.size * 100);
+        const scoreGain = allDead.size * 100 * multiplier;
+        scoreRef.current += scoreGain;
+        setScore(scoreRef.current);
 
         if (nk >= GOAL) {
           clearRef.current = true;
           setLevelClear(true);
           sfxLevelClear();
-          setTimeout(onLevelComplete, 2600);
           return;
         }
       } else if (usedMissiles.size > 0) {
         missilesRef.current = missilesRef.current.filter(m => !usedMissiles.has(m.id));
       }
 
-      // Venom hits player
       if (!invulRef.current) {
         const hv = venomRef.current.find(v => {
           const dx = v.x - p.x, dy = v.y - p.y;
@@ -383,7 +430,6 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         if (hv) { venomRef.current = venomRef.current.filter(v => v.id !== hv.id); handleHit('venom'); }
       }
 
-      // Snake bites player
       if (!invulRef.current) {
         const bs = snakesRef.current.find(s => {
           const dx = s.x - p.x, dy = s.y - p.y;
@@ -414,15 +460,22 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
   const phaseLabels = ['', 'FASTER!', 'DANGER!'];
 
   const snakeBody = (
-    <>
+    <div className="l1s-slither">
       <div className="l1s-head">
-        <div className="l1s-horn" />
-        <div className="l1s-eye"><div className="l1s-pupil" /></div>
+        <div className="l1s-horn l1s-horn-1" />
+        <div className="l1s-horn l1s-horn-2" />
+        <div className="l1s-brow l1s-brow-l" />
+        <div className="l1s-brow l1s-brow-r" />
+        <div className="l1s-eye l1s-eye-l"><div className="l1s-pupil" /></div>
+        <div className="l1s-eye l1s-eye-r"><div className="l1s-pupil" /></div>
+        <div className="l1s-nostril" />
         <div className="l1s-tongue" />
       </div>
       <div className="l1s-body"><div className="l1s-scales" /></div>
+      <div className="l1s-midseg"><div className="l1s-scales" /></div>
+      <div className="l1s-taper" />
       <div className="l1s-tail" />
-    </>
+    </div>
   );
 
   return (
@@ -445,6 +498,25 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       <div className="l1-rock l1-rock1" />
       <div className="l1-rock l1-rock2" />
       <div className="l1-rock l1-rock3" />
+      <div className="l1-vignette" />
+
+      {/* Gib particles */}
+      {gibs.map(g => (
+        <div key={g.id} className="l1-gib" style={{
+          left: `${g.x}%`, top: `${g.y}%`,
+          width: `${g.size}vw`, height: `${g.size}vw`,
+          background: g.color,
+          '--gx': `${g.vx}vw`, '--gy': `${g.vy}vw`,
+        }} />
+      ))}
+
+      {/* Blood splats */}
+      {bloodSplats.map(s => (
+        <div key={s.splatId} className="l1-blood-splat" style={{
+          left: `${s.x}%`, top: `${s.y}%`,
+          transform: `translate(-50%, -50%) rotate(${s.rot}deg)`,
+        }} />
+      ))}
 
       {/* Explosions */}
       {explosions.map(e => (
@@ -472,7 +544,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         );
       })}
 
-      {/* Dying snakes — wrapper handles flip, inner div handles death animation */}
+      {/* Dying snakes */}
       {dyingSnakes.map(s => (
         <div key={s.dieId} className="l1-snake-dying-wrap" style={{
           left: `${s.x}%`, top: `${s.y}%`,
@@ -484,10 +556,17 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
 
       {/* Live snakes */}
       {snakes.map(s => (
-        <div key={s.id} className="l1-snake" style={{
-          left: `${s.x}%`, top: `${s.y}%`,
-          transform: `translate(-50%,-50%) scaleX(${s.x < playerRef.current.x ? 1 : -1})`,
-        }}>
+        <div key={s.id}
+          className={`l1-snake${s.injured ? ' l1-snake-injured' : ''}`}
+          style={{
+            left: `${s.x}%`, top: `${s.y}%`,
+            transform: `translate(-50%,-50%) scaleX(${s.x < playerRef.current.x ? 1 : -1})`,
+            filter: [
+              phase >= 2     ? 'drop-shadow(0 0 0.9vw rgba(255,30,0,0.9))' : '',
+              s.injured      ? 'drop-shadow(0 0 0.6vw rgba(255,160,0,0.9))' : '',
+              'drop-shadow(0 0.3vw 0.6vw rgba(0,0,0,0.55))',
+            ].filter(Boolean).join(' '),
+          }}>
           {snakeBody}
         </div>
       ))}
@@ -506,7 +585,14 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           <div className="l1p-brow l" /><div className="l1p-brow r" />
           <div className="l1p-eye l"><div className="l1p-pupil" /></div>
           <div className="l1p-eye r"><div className="l1p-pupil" /></div>
-          <div className="l1p-mouth"><div className="l1p-fang" /><div className="l1p-fang" /></div>
+          <div className="l1p-mouth">
+            <div className="l1p-teeth-row">
+              <div className="l1p-fang" /><div className="l1p-fang" />
+            </div>
+            <div className="l1p-teeth-row">
+              <div className="l1p-tooth-b" /><div className="l1p-tooth-b" />
+            </div>
+          </div>
         </div>
         <div className="l1p-body">
           <div className="l1p-body-shine" />
@@ -522,7 +608,15 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         </div>
       </div>
 
-      {/* Score popups */}
+      {showBubble && (
+        <div key={bubbleKey} className="l1-speech-bubble" style={{
+          left: `${playerPos.x + playerDir * 5}%`,
+          top:  `${playerPos.y - 16}%`,
+        }}>
+          Fuck these Snakes!
+        </div>
+      )}
+
       {popups.map(pp => (
         <div key={pp.id} className={`l1-popup${pp.big ? ' l1-popup-big' : ''}`}
           style={{ left: `${pp.x}%`, top: `${pp.y}%` }}>
@@ -530,10 +624,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         </div>
       ))}
 
-      {/* Kill streak */}
       {streakMsg && <div key={streakKey} className="l1-streak">{streakMsg}</div>}
-
-      {/* Phase alert */}
       {phaseAlert && <div className="l1-phase-alert">{phaseAlert}</div>}
 
       {/* HUD */}
@@ -557,10 +648,19 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       </div>
 
       {isHurt && <div className="l1-hurt-overlay" />}
+      {isHurt && (
+        <>
+          <div className="l1-blood-corner l1-bc-tl" />
+          <div className="l1-blood-corner l1-bc-tr" />
+          <div className="l1-blood-corner l1-bc-bl" />
+          <div className="l1-blood-corner l1-bc-br" />
+        </>
+      )}
       {levelClear && (
         <div className="l1-clear">
           <div className="l1-clear-title">DESERT CLEARED!</div>
           <div className="l1-clear-sub">{GOAL} snakes down! Score: {score}</div>
+          <button className="l1-clear-btn" onClick={onLevelComplete}>CONTINUE →</button>
         </div>
       )}
     </div>

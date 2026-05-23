@@ -94,15 +94,52 @@
   position: relative;
   margin: 0 auto;
 }
+.l1im-brow {
+  position: absolute;
+  width: 0.78vw; height: 0.22vw;
+  background: #0a3820; border-radius: 0.1vw; top: 13%;
+}
+.l1im-brow.l { left: 15%; transform: rotate(22deg); }
+.l1im-brow.r { right: 15%; transform: rotate(-22deg); }
 .l1im-eye {
   position: absolute;
-  width: 0.8vw; height: 0.8vw;
-  background: #ffffcc;
-  border-radius: 50%;
-  top: 28%;
+  width: 0.88vw; height: 0.88vw;
+  background: radial-gradient(circle, #ffffee 40%, #dddd99 100%);
+  border-radius: 50%; top: 26%;
+  box-shadow: 0 0 0.12vw rgba(0,0,0,0.5);
 }
-.l1im-eye.l { left: 18%; }
-.l1im-eye.r { right: 18%; }
+.l1im-eye.l { left: 15%; }
+.l1im-eye.r { right: 15%; }
+.l1im-pupil {
+  position: absolute; width: 45%; height: 45%;
+  background: #111; border-radius: 50%;
+  top: 25%; left: 25%;
+}
+
+.l1im-mouth {
+  position: absolute;
+  bottom: 10%; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 0.08vw;
+  background: #071a07; padding: 0.1vw 0.28vw 0.12vw;
+  border-radius: 0.15vw 0.15vw 0.38vw 0.38vw;
+  min-width: 1.7vw;
+}
+.l1im-teeth-row {
+  display: flex; justify-content: center; gap: 0.12vw;
+}
+.l1im-fang {
+  width: 0; height: 0;
+  border-left: 0.25vw solid transparent;
+  border-right: 0.25vw solid transparent;
+  border-top: 0.45vw solid #ffffff;
+}
+.l1im-tooth-b {
+  width: 0; height: 0;
+  border-left: 0.21vw solid transparent;
+  border-right: 0.21vw solid transparent;
+  border-bottom: 0.38vw solid #e8e8e8;
+}
 
 .l1im-body {
   width: 3vw; height: 2.6vw;

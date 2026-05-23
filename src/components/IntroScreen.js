@@ -17,11 +17,20 @@ export default function IntroScreen({ onStart }) {
       <div className="intro-sun" />
       <div className="intro-sun-rays" />
 
+      <div className="intro-stars" />
+      <div className="intro-moon" />
+      <div className="intro-storm-cloud intro-storm-cloud1" />
+      <div className="intro-storm-cloud intro-storm-cloud2" />
+      <div className="intro-lightning" />
+
       <div className="intro-dune intro-dune-back1" />
       <div className="intro-dune intro-dune-back2" />
       <div className="intro-dune intro-dune-front1" />
       <div className="intro-dune intro-dune-front2" />
       <div className="intro-ground" />
+
+      <div className="intro-bg-snake intro-bg-snake1" />
+      <div className="intro-bg-snake intro-bg-snake2" />
 
       <div className="intro-cactus intro-cactus-left">
         <div className="ic-body" />
@@ -39,15 +48,31 @@ export default function IntroScreen({ onStart }) {
 
       <div className="intro-rock intro-rock1" />
       <div className="intro-rock intro-rock2" />
+      <div className="intro-rock intro-rock3" />
+      <div className="intro-ember intro-ember-1" />
+      <div className="intro-ember intro-ember-2" />
+      <div className="intro-ember intro-ember-3" />
+      <div className="intro-ember intro-ember-4" />
+      <div className="intro-ember intro-ember-5" />
 
       <div className={`intro-monster ${phase >= 2 ? 'intro-monster-in' : ''}`}>
         <div className="im-head">
           <div className="im-brow im-brow-l" />
           <div className="im-brow im-brow-r" />
-          <div className="im-eye im-eye-l" />
-          <div className="im-eye im-eye-r" />
+          <div className="im-eye im-eye-l"><div className="im-pupil" /></div>
+          <div className="im-eye im-eye-r"><div className="im-pupil" /></div>
           <div className="im-mouth">
-            <div className="im-fang" /><div className="im-fang" />
+            <div className="im-teeth-row im-teeth-top">
+              <div className="im-fang" />
+              <div className="im-fang" />
+              <div className="im-fang" />
+              <div className="im-fang" />
+            </div>
+            <div className="im-teeth-row im-teeth-bot">
+              <div className="im-tooth-b" />
+              <div className="im-tooth-b" />
+              <div className="im-tooth-b" />
+            </div>
           </div>
         </div>
         <div className="im-body">
@@ -62,8 +87,8 @@ export default function IntroScreen({ onStart }) {
       </div>
 
       <div className={`intro-title-wrap ${phase >= 1 ? 'intro-title-in' : ''}`}>
-        <div className="intro-title">MONSTER SPLASH 2</div>
-        <div className="intro-subtitle">DESERT STORM</div>
+        <div className="intro-title">MONSTER SMASH<br />AND SPLASH TWO</div>
+        <div className="intro-subtitle">"WINTERTIME IN HELL"</div>
       </div>
 
       {phase >= 3 && (

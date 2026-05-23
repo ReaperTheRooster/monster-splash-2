@@ -1,0 +1,76 @@
+.se-screen {
+  width: 100vw; height: 100vh;
+  position: relative; overflow: hidden;
+}
+
+.se-sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    #040d1a 0%, #061830 6%, #0a3870 14%,
+    #1a6abf 30%, #3a9ad4 46%, #f5b840 66%,
+    #e87520 78%, #c05510 88%, #8a2a00 100%
+  );
+  transition: background 1.8s ease-in;
+}
+.se-p3 .se-sky { background: #030008; }
+
+.se-ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 30%;
+  background: linear-gradient(180deg, #d4a050 0%, #b07830 48%, #8a6018 100%);
+  transition: background 1.8s ease-in;
+}
+.se-p3 .se-ground { background: #050208; }
+
+/* Sun positioned same as Level1Screen */
+.se-sun-wrap {
+  position: absolute;
+  top: 5%; right: 11%;
+  width: 8.5vw; height: 8.5vw;
+}
+
+.se-sun {
+  width: 100%; height: 100%;
+  background: radial-gradient(circle, #fffde7 8%, #ffe566 30%, #ffd700 50%, #ff9800 78%, rgba(255,100,0,0) 100%);
+  border-radius: 50%;
+  transform-origin: center;
+  animation: seSunIdle 0.2s ease-in-out infinite alternate;
+}
+@keyframes seSunIdle {
+  from { transform: scale(1);    box-shadow: 0 0 5vw 2.5vw rgba(255,215,0,0.65); }
+  to   { transform: scale(1.1);  box-shadow: 0 0 9vw 5vw  rgba(255,200,0,0.90); }
+}
+
+.se-sun-boom {
+  animation: seSunExplode 0.72s ease-in forwards;
+}
+@keyframes seSunExplode {
+  0%   { transform: scale(1);   opacity: 1; filter: brightness(1);   box-shadow: 0 0 5vw 3vw rgba(255,215,0,0.8); }
+  18%  { transform: scale(2.5); opacity: 1; filter: brightness(5);   box-shadow: 0 0 12vw 8vw rgba(255,230,0,1); }
+  42%  { transform: scale(8);   opacity: 1; filter: brightness(12);  box-shadow: 0 0 25vw 15vw rgba(255,255,180,1); }
+  68%  { transform: scale(18);  opacity: 0.9; filter: brightness(18); }
+  100% { transform: scale(32);  opacity: 0;   filter: brightness(2); }
+}
+
+.se-flash {
+  position: absolute; inset: 0;
+  background: #fffde7;
+  animation: seFlashFade 0.85s ease-out forwards;
+  z-index: 6;
+}
+@keyframes seFlashFade {
+  0%   { opacity: 1; }
+  35%  { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+.se-dark {
+  position: absolute; inset: 0;
+  background: #000;
+  animation: seDarkFade 1.8s ease-in forwards;
+  z-index: 5;
+}
+@keyframes seDarkFade {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
