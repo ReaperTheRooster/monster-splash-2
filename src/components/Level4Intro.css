@@ -1,0 +1,472 @@
+/* ═══════════════════════════════════════════════════════
+   LEVEL 4 INTRO — CATHEDRAL OF ENDLESS SCREAMING
+   Lord Bonesaw the Damned (chicken skeleton). Black mass. Your problem now.
+   ═══════════════════════════════════════════════════════ */
+
+.l4i-screen {
+  width: 100vw; height: 100vh;
+  position: relative; overflow: hidden;
+  font-family: 'Creepster', 'Arial Black', cursive;
+  background: #000;
+}
+
+/* ── VOID BG ─────────────────────────────────────────── */
+.l4i-void {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 35%,
+    #0e0020 0%, #080014 35%, #030008 70%, #000 100%);
+  z-index: 0;
+}
+
+/* ── CEILING ─────────────────────────────────────────── */
+.l4i-ceiling {
+  position: absolute; top: 0; left: 0; right: 0; height: 18%;
+  background: linear-gradient(180deg, #050010 0%, #0a0018 60%, transparent 100%);
+  z-index: 1;
+}
+
+/* ── CENTRAL ARCH ────────────────────────────────────── */
+.l4i-arch-c {
+  position: absolute;
+  left: 28%; right: 28%; top: 1%; height: 52%;
+  border: 0.3vw solid rgba(80,0,140,0.45);
+  border-radius: 50% 50% 0 0 / 55% 55% 0 0;
+  border-bottom: none;
+  z-index: 2;
+  box-shadow: inset 0 0 4vw rgba(100,0,180,0.2), 0 0 1.5vw rgba(80,0,130,0.25);
+}
+
+/* ── STAINED GLASS WINDOWS ───────────────────────────── */
+.l4i-window {
+  position: absolute; top: 8%; height: 58%; width: 15%;
+  z-index: 1;
+}
+.l4i-win-l { left: 6%;  }
+.l4i-win-r { right: 6%; }
+
+.l4i-window::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 48% 48% 0 0 / 38% 38% 0 0;
+  background: linear-gradient(140deg,
+    #160028 0%, #2e0055 18%, #0e0020 38%,
+    #3a006a 55%, #1a003a 72%, #080014 100%);
+  border: 0.22vw solid rgba(100,0,180,0.5);
+  box-shadow: inset 0 0 2.5vw rgba(140,0,220,0.35), 0 0 1.5vw rgba(110,0,190,0.3);
+}
+.l4i-window::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right,  transparent 47.5%, rgba(80,0,140,0.6) 47.5%, rgba(80,0,140,0.6) 52.5%, transparent 52.5%),
+    linear-gradient(to bottom, transparent 30%,   rgba(80,0,140,0.6) 30%,   rgba(80,0,140,0.6) 34%,   transparent 34%);
+}
+
+/* ── COLUMNS ─────────────────────────────────────────── */
+.l4i-col {
+  position: absolute; top: 18%; height: 63%; width: 5%;
+  z-index: 3;
+  background: linear-gradient(to right,
+    #06000e 0%, #110020 30%, #1a0030 50%, #110020 70%, #06000e 100%);
+  border-left:  0.14vw solid rgba(80,0,130,0.4);
+  border-right: 0.14vw solid rgba(80,0,130,0.4);
+}
+.l4i-col::before {
+  content: ''; position: absolute;
+  top: -5%; left: -20%; right: -20%; height: 7%;
+  background: #16002a; border: 0.14vw solid rgba(100,0,160,0.5);
+}
+.l4i-col::after {
+  content: ''; position: absolute;
+  bottom: -4%; left: -20%; right: -20%; height: 5%;
+  background: #16002a; border: 0.14vw solid rgba(100,0,160,0.5);
+}
+.l4i-col-l { left: 23%; }
+.l4i-col-r { right: 23%; }
+
+/* ── HANGING CHAINS ──────────────────────────────────── */
+.l4i-chain {
+  position: absolute; top: 0; width: 0.22vw; height: 20%;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    180deg,
+    #280040 0%, #280040 38%, #160028 38%, #160028 56%, #280040 56%
+  );
+  background-size: 100% 1.6vw;
+}
+.l4i-chn1 { left: 33%; }
+.l4i-chn2 { left: 50%; transform: translateX(-50%); }
+.l4i-chn3 { right: 33%; }
+
+/* ── PEWS ────────────────────────────────────────────── */
+.l4i-pew {
+  position: absolute; height: 4%; width: 18%;
+  z-index: 3;
+  background: #0c0016; border: 0.14vw solid #1e0030; border-radius: 0.25vw;
+}
+.l4i-pew::after {
+  content: ''; position: absolute;
+  top: -48%; left: 0; right: 0; height: 50%;
+  background: #140022; border: 0.1vw solid #220035;
+  border-bottom: none; border-radius: 0.25vw 0.25vw 0 0;
+}
+.l4i-pew1 { left: 27%; top: 72%; }
+.l4i-pew2 { left: 27%; top: 79%; }
+.l4i-pew3 { right: 27%; top: 72%; }
+.l4i-pew4 { right: 27%; top: 79%; }
+
+/* ── FLOOR ───────────────────────────────────────────── */
+.l4i-floor {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 19%;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    90deg,
+    #07000e 0%, #07000e 9.9%, #0c0016 10%, #0c0016 19.9%, #07000e 20%
+  );
+  border-top: 0.3vw solid #200035;
+}
+
+/* ── ALTAR ───────────────────────────────────────────── */
+.l4i-altar {
+  position: absolute; left: 38%; right: 38%; bottom: 18%; height: 9%;
+  z-index: 3;
+  background: linear-gradient(180deg, #1c002e 0%, #0e0018 100%);
+  border: 0.2vw solid rgba(140,0,220,0.5);
+  border-bottom: none;
+  box-shadow: 0 0 2vw rgba(130,0,200,0.35), inset 0 0 1.2vw rgba(100,0,170,0.25);
+}
+.l4i-altar::before {
+  content: ''; position: absolute;
+  top: -8%; left: -4%; right: -4%; height: 10%;
+  background: #240040; border: 0.2vw solid rgba(160,0,255,0.5);
+}
+
+/* ── CANDLES ─────────────────────────────────────────── */
+.l4i-candle {
+  position: absolute; z-index: 4;
+  width: 0.75vw; height: 2.8vw;
+  background: #d8c090; border-radius: 0.1vw;
+}
+.l4i-cnd1 { left:  40%; bottom: 27%; }
+.l4i-cnd2 { left:  43%; bottom: 28.5%; }
+.l4i-cnd3 { right: 40%; bottom: 27%; }
+.l4i-cnd4 { right: 43%; bottom: 28.5%; }
+
+.l4i-flame {
+  position: absolute; bottom: 98%; left: 50%; transform: translateX(-50%);
+  width: 0.55vw; height: 1.1vw;
+  background: radial-gradient(ellipse at 50% 80%, #fff8c0, #ffcc00 40%, #ff8800 70%, rgba(255,60,0,0) 100%);
+  border-radius: 50% 50% 30% 30%;
+  animation: l4iFlame 0.38s ease-in-out infinite alternate;
+}
+@keyframes l4iFlame {
+  0%   { transform: translateX(-50%) scaleX(1)   scaleY(1); }
+  100% { transform: translateX(-50%) scaleX(0.75) scaleY(1.18); }
+}
+
+/* ── PENTAGRAM ───────────────────────────────────────── */
+.l4i-pentagram {
+  position: absolute; left: 44%; top: 62%;
+  width: 10%; padding-top: 10%;
+  z-index: 3;
+  border-radius: 50%;
+  border: 0.2vw solid rgba(180,0,255,0.4);
+  box-shadow: 0 0 1.2vw rgba(160,0,240,0.35), inset 0 0 1vw rgba(130,0,200,0.2);
+  animation: l4iPentaGlow 1.8s ease-in-out infinite alternate;
+}
+@keyframes l4iPentaGlow {
+  from { box-shadow: 0 0 1vw rgba(160,0,240,0.3), inset 0 0 0.8vw rgba(130,0,200,0.15); }
+  to   { box-shadow: 0 0 2.5vw rgba(200,0,255,0.6), inset 0 0 1.5vw rgba(160,0,230,0.35); }
+}
+
+/* ── CONGREGANT SKELETONS ────────────────────────────── */
+.l4i-cong {
+  position: absolute; z-index: 4;
+  width: 1.6vw; height: 3.6vw;
+  background: #b0a898; border-radius: 40% 40% 30% 30% / 50% 50% 30% 30%;
+}
+.l4i-cong::before {
+  content: ''; position: absolute;
+  top: -48%; left: 20%; right: 20%; height: 52%;
+  background: #c0b8a8; border-radius: 50%;
+}
+.l4i-cong1 { left: 28%; top: 68%; }
+.l4i-cong2 { left: 32%; top: 69%; }
+.l4i-cong3 { left: 36%; top: 67%; }
+.l4i-cong4 { right: 28%; top: 68%; }
+.l4i-cong5 { right: 32%; top: 69%; }
+.l4i-cong6 { right: 36%; top: 67%; }
+
+/* ══════════════════════════════════════════════════════
+   POPE BONESAW
+   ══════════════════════════════════════════════════════ */
+
+.l4i-pope {
+  position: absolute; left: 50%; bottom: 19%;
+  transform: translateX(-50%);
+  z-index: 8;
+  width: 10vw;
+  transition: transform 0.5s ease;
+}
+.l4i-pope-alarmed {
+  transform: translateX(-50%) rotate(-4deg) translateY(-0.3vw);
+}
+.l4i-pope-angry {
+  transform: translateX(-50%);
+  animation: l4iPopePulse 0.55s ease-in-out infinite alternate;
+}
+@keyframes l4iPopePulse {
+  from { filter: brightness(1); }
+  to   { filter: brightness(1.35) drop-shadow(0 0 1vw #cc00ff); }
+}
+
+/* ── MITRE HAT ───────────────────────────────────────── */
+.l4ip-mitre {
+  position: absolute; bottom: 100%; left: 50%;
+  transform: translateX(-50%);
+  width: 5.5vw; height: 8vw;
+  margin-bottom: -0.4vw;
+  transition: transform 0.35s ease;
+}
+.l4ip-mitre-tilt {
+  transform: translateX(-50%) rotate(18deg) translateY(-0.6vw);
+}
+.l4ip-peak-l {
+  position: absolute; bottom: 22%; left: 0; width: 54%; height: 82%;
+  background: linear-gradient(170deg, #e4dcf4 0%, #c8c0dc 45%, #a0a0c0 100%);
+  clip-path: polygon(8% 100%, 48% 0%, 100% 100%);
+}
+.l4ip-peak-r {
+  position: absolute; bottom: 22%; right: 0; width: 54%; height: 82%;
+  background: linear-gradient(170deg, #dcd4ec 0%, #c0b8d4 45%, #9898b8 100%);
+  clip-path: polygon(0% 100%, 52% 0%, 92% 100%);
+}
+.l4ip-band {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 24%;
+  background: linear-gradient(90deg, #6600bb 0%, #9900ff 40%, #7700cc 70%, #5500aa 100%);
+  border-top: 0.15vw solid #bb44ff;
+  display: flex; align-items: center; justify-content: center;
+}
+/* Downward arrow on intro hat */
+.l4ip-cross {
+  width: 0.45vw; height: 1.8vw;
+  background: #ffcc44;
+  position: relative;
+}
+.l4ip-cross::before {
+  content: '';
+  position: absolute;
+  bottom: -0.8vw; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  background: transparent;
+  border-left:  0.65vw solid transparent;
+  border-right: 0.65vw solid transparent;
+  border-top:   0.82vw solid #ffcc44;
+}
+
+/* ── SKULL HEAD (CHICKEN) ────────────────────────────── */
+.l4ip-head {
+  position: relative; margin: 0 auto;
+  width: 6.5vw; height: 4.4vw;
+  background: radial-gradient(ellipse at 48% 34%,
+    #e8e0d0 0%, #cec6b8 42%, #a8a0a0 100%);
+  border-radius: 52% 52% 38% 38% / 55% 55% 36% 36%;
+  z-index: 2;
+}
+/* Bony comb */
+.l4ip-head::before {
+  content: '';
+  position: absolute;
+  top: -24%; left: 50%; transform: translateX(-50%);
+  width: 2.6vw; height: 1.6vw;
+  background: linear-gradient(180deg, #c8c0b0 0%, #b0a898 100%);
+  clip-path: polygon(
+    10% 100%, 0%  45%, 22% 72%,
+    34% 10%, 50% 62%, 66% 10%,
+    78% 72%, 100% 45%, 90% 100%
+  );
+}
+.l4ip-eye {
+  position: absolute; top: 18%;
+  width: 1.35vw; height: 1.2vw;
+  background: #06000c;
+  border-radius: 50%;
+  box-shadow: 0 0 0.7vw #cc00ff, 0 0 1.5vw rgba(200,0,255,0.4);
+}
+.l4ip-eye-l { left: 8%; }
+.l4ip-eye-r { right: 8%; }
+/* Upper beak (was nose) */
+.l4ip-nose {
+  position: absolute; bottom: -6%; left: 50%; transform: translateX(-50%);
+  width: 2.4vw; height: 1.5vw;
+  background: linear-gradient(160deg, #d4cc9c 0%, #beb888 55%, #a09860 100%);
+  clip-path: polygon(5% 0%, 95% 0%, 68% 100%, 32% 100%);
+  z-index: 3;
+  border-radius: 0.2vw 0.2vw 0.4vw 0.4vw;
+}
+.l4ip-nose::after {
+  content: '';
+  position: absolute;
+  bottom: -52%; left: 28%; right: 28%;
+  height: 60%;
+  background: #a09860;
+  clip-path: polygon(10% 0%, 90% 0%, 58% 100%, 42% 100%);
+}
+.l4ip-cheek {
+  position: absolute; top: 65%;
+  width: 0.8vw; height: 0.3vw;
+  background: rgba(0,0,0,0.18); border-radius: 50%;
+}
+.l4ip-ck-l { left: 7%; }
+.l4ip-ck-r { right: 7%; }
+
+/* ── LOWER BEAK (was jaw) ────────────────────────────── */
+.l4ip-jaw {
+  position: absolute; bottom: -20%; left: 22%; right: 22%;
+  height: 22%;
+  background: linear-gradient(180deg, #c8c098 0%, #b0a880 100%);
+  clip-path: polygon(0% 0%, 100% 0%, 70% 100%, 30% 100%);
+  border-radius: 0.2vw;
+  transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+  transform-origin: top center;
+}
+.l4ip-jaw-drop {
+  transform: translateY(1.5vw) rotate(6deg);
+}
+/* No teeth on a beak */
+.l4ip-tooth { display: none; }
+
+/* ── COLLAR ──────────────────────────────────────────── */
+.l4ip-collar {
+  margin: 0 auto; width: 4vw; height: 0.8vw;
+  background: linear-gradient(180deg, #e8e0d8 0%, #d0c8c0 100%);
+  border-radius: 0.2vw;
+}
+
+/* ── ROBE ────────────────────────────────────────────── */
+.l4ip-robe {
+  position: relative; margin: -0.2vw auto 0;
+  width: 9.5vw; height: 8.5vw;
+  background: linear-gradient(170deg, #080010 0%, #0c0018 50%, #080010 100%);
+  clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
+  z-index: 1;
+}
+.l4ip-trim {
+  position: absolute; top: 0; bottom: 0; width: 9%;
+  background: linear-gradient(180deg, #7a3800 0%, #bb5500 30%, #7a3800 80%);
+}
+.l4ip-trim-l { left:  0; clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%); }
+.l4ip-trim-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%); }
+/* Downward arrow pendant on intro robe */
+.l4ip-medal {
+  position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+  width: 0.5vw; height: 1.8vw; background: #cc8800;
+}
+.l4ip-medal::before {
+  content: '';
+  position: absolute;
+  bottom: -0.78vw; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  background: transparent;
+  border-left:  0.68vw solid transparent;
+  border-right: 0.68vw solid transparent;
+  border-top:   0.82vw solid #cc8800;
+}
+
+/* ── WINGS (chicken) ─────────────────────────────────── */
+.l4ip-arm {
+  position: absolute; top: 44%;
+  width: 4.2vw; height: 2vw;
+  background: linear-gradient(to bottom, #cdc5b2 0%, #b0a89c 55%, #98908a 100%);
+  border-radius: 0.5vw 2.2vw 2.2vw 0.4vw;
+  transform-origin: left center;
+  transition: transform 0.5s ease;
+}
+.l4ip-arm-l { right: 78%; transform: rotate(20deg); transform-origin: right center; }
+.l4ip-arm-r { left:  78%; transform: rotate(-20deg); transform-origin: left center; }
+.l4ip-arm-up.l4ip-arm-l { transform: rotate(-55deg); }
+.l4ip-arm-up.l4ip-arm-r { transform: rotate(55deg); }
+.l4ip-hand {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 1.6vw; height: 2.2vw;
+  background: linear-gradient(135deg, #c8c0b0 0%, #a8a09a 100%);
+  clip-path: polygon(40% 0%, 100% 22%, 88% 65%, 58% 100%, 28% 100%, 10% 65%, 0% 22%);
+}
+.l4ip-arm-l .l4ip-hand { left: 0; }
+.l4ip-arm-r .l4ip-hand { right: 0; }
+
+/* ── STAFF ───────────────────────────────────────────── */
+.l4ip-staff {
+  position: absolute; right: -3.5vw; top: 12%;
+  transition: transform 0.5s ease;
+  transform-origin: top center;
+}
+.l4ip-staff-point {
+  transform: rotate(-28deg);
+  animation: l4iStaffBolt 0.65s ease-in-out infinite alternate;
+}
+@keyframes l4iStaffBolt {
+  from { filter: none; }
+  to   { filter: drop-shadow(0 0 1.2vw #ff4400) drop-shadow(0 0 2vw rgba(255,100,0,0.5)); }
+}
+.l4ip-staff-shaft {
+  width: 0.45vw; height: 9vw;
+  background: linear-gradient(180deg, #cc9900 0%, #ffcc44 50%, #cc9900 100%);
+  border-radius: 0.1vw;
+}
+.l4ip-staff-curl {
+  position: absolute; top: -1.6vw; right: -0.8vw;
+  width: 2.2vw; height: 2.2vw;
+  border: 0.45vw solid #cc9900;
+  border-radius: 50%; border-bottom: none;
+  transform: rotate(25deg);
+}
+.l4ip-staff-gem {
+  position: absolute; top: -0.7vw; left: 50%; transform: translateX(-50%);
+  width: 0.9vw; height: 0.9vw;
+  background: radial-gradient(circle, #ff66cc 0%, #cc0088 50%, #660044 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 0.8vw #ff00cc, 0 0 1.5vw rgba(255,0,180,0.5);
+  animation: l4iGemPulse 1s ease-in-out infinite alternate;
+}
+@keyframes l4iGemPulse {
+  from { box-shadow: 0 0 0.6vw #ff00cc; }
+  to   { box-shadow: 0 0 1.5vw #ff00cc, 0 0 2.5vw rgba(255,0,180,0.6); }
+}
+
+/* ══════════════════════════════════════════════════════
+   TEXT & TITLE
+   ══════════════════════════════════════════════════════ */
+
+.l4i-text {
+  position: absolute; bottom: 4%; left: 8%; right: 8%;
+  text-align: center;
+  color: #cc88ff;
+  font-size: 2.1vw; line-height: 1.55;
+  z-index: 15;
+  opacity: 0; transform: translateY(1.2vw);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  text-shadow: 0 0 1.2vw #7700bb, 0 0 2.5vw rgba(120,0,190,0.5);
+}
+.l4i-text-in  { opacity: 1; transform: translateY(0); }
+.l4i-text-out { opacity: 0; transform: translateY(-0.6vw); }
+
+.l4i-titlecard {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.88);
+  z-index: 20;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+.l4i-titlecard-in { opacity: 1; }
+.l4i-lvl-num {
+  font-size: 5.5vw; color: #cc00ff; letter-spacing: 0.28em;
+  text-shadow: 0 0 2.5vw #8800cc, 0 0 5vw rgba(140,0,210,0.5);
+}
+.l4i-lvl-name {
+  font-size: 2.8vw; color: #ff66cc; letter-spacing: 0.1em;
+  text-shadow: 0 0 1.5vw #cc0088;
+  margin-top: 0.6vw;
+}

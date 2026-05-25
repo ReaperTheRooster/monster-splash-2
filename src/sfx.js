@@ -77,3 +77,25 @@ export function sfxExplosion() {
   playNoise(0.5, 0.7);
   playTone('sine', 200, 45, 0.35, 0.3);
 }
+
+export function sfxJump() {
+  playTone('sine', 280, 620, 0.14, 0.18);
+  playTone('square', 180, 400, 0.08, 0.08);
+}
+
+export function sfxDogHowl() {
+  playTone('sawtooth', 120, 260, 0.18, 0.22);
+  playTone('sine', 180, 80, 0.25, 0.16);
+  playNoise(0.08, 0.08);
+}
+
+export function sfxBossLaugh() {
+  playTone('sawtooth', 110, 340, 0.22, 0.3);
+  setTimeout(() => playTone('sawtooth', 280, 100, 0.2, 0.24), 230);
+  playNoise(0.09, 0.07);
+}
+
+export function sfxBoltWhoosh() {
+  playTone('sine', 600, 120, 0.18, 0.22);
+  playNoise(0.06, 0.12);
+}

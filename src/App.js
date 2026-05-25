@@ -6,14 +6,38 @@ import SunExplode    from './components/SunExplode';
 import Level2Intro   from './components/Level2Intro';
 import Level2Screen  from './components/Level2Screen';
 import Level3Intro   from './components/Level3Intro';
+import Level3Screen  from './components/Level3Screen';
+import Level4Intro   from './components/Level4Intro';
+import Level4Screen  from './components/Level4Screen';
 import './App.css';
+
+const GAMEOVER_MSGS = [
+  'Your corpse is already being looted.',
+  'The monsters have resumed normal operations.',
+  'You had a gun. They had numbers. Math wins again.',
+  'At least your blood is fertilising something.',
+  'The snakes sent their condolences. In the form of more venom.',
+  'The Karate Monkeys are doing victory flips over your remains.',
+  'Satan Dog is not even slightly impressed.',
+  'On the bright side: respawning is free.',
+  'The desert has claimed you. The desert keeps everything.',
+  'Try dying less next time. Revolutionary strategy.',
+  'Your gun is still out there. Somewhere. The snakes have it now.',
+  'You were so close. You were actually not that close.',
+  'Lord Bonesaw has resumed the Black Mass. You were a minor interruption.',
+  'He is writing your name in the Book of the Damned. With your bones.',
+  'The Cathedral of Endless Screaming now has one more screamer.',
+  'His beak is still intact. Yours is questionable.',
+];
 
 function App() {
   const [screen,        setScreen]        = useState('intro');
   const [gameOverScore, setGameOverScore] = useState(0);
+  const [gameOverMsg,   setGameOverMsg]   = useState('');
 
   const handleGameOver = (score) => {
     setGameOverScore(score || 0);
+    setGameOverMsg(GAMEOVER_MSGS[Math.floor(Math.random() * GAMEOVER_MSGS.length)]);
     setScreen('gameover');
   };
 
@@ -35,12 +59,25 @@ function App() {
           onGameOver={handleGameOver}
         />
       )}
-      {screen === 'level3intro' && <Level3Intro onComplete={() => setScreen('victory')} />}
+      {screen === 'level3intro' && <Level3Intro onComplete={() => setScreen('level3')} />}
+      {screen === 'level3' && (
+        <Level3Screen
+          onLevelComplete={() => setScreen('level4intro')}
+          onGameOver={handleGameOver}
+        />
+      )}
+      {screen === 'level4intro' && <Level4Intro onComplete={() => setScreen('level4')} />}
+      {screen === 'level4' && (
+        <Level4Screen
+          onLevelComplete={() => setScreen('victory')}
+          onGameOver={handleGameOver}
+        />
+      )}
       {screen === 'gameover' && (
         <div className="gameover-screen">
           <div className="gameover-title">YOU DIED</div>
           <div className="gameover-score">SCORE: {gameOverScore}</div>
-          <div className="gameover-sub">The monsters overwhelmed you…</div>
+          <div className="gameover-sub">{gameOverMsg}</div>
           <button className="gameover-btn" onClick={() => setScreen('intro')}>
             TRY AGAIN
           </button>
@@ -48,11 +85,15 @@ function App() {
       )}
       {screen === 'victory' && (
         <div className="victory-screen">
-          <div className="victory-title">GAME CLEAR!</div>
+          <div className="victory-eyebrow">CONGRATULATIONS, PROBABLY</div>
+          <div className="victory-title">ALL HORRORS ANNIHILATED!</div>
           <div className="victory-sub">
-            The desert and forest have been purged.<br />
-            The monster rests… for now.
+            Snakes. Karate Devil Monkeys. A literal Satan Dog. A Skeletal Chicken Lord.<br />
+            You shot all of them. Every. Single. One.<br />
+            Four ecosystems destroyed. One Black Mass interrupted. Property damage: incalculable.<br />
+            Lord Bonesaw's beak is still somewhere out there. Unattached.
           </div>
+          <div className="victory-quote">"He came. He shot. He left before anyone could ask questions."</div>
           <button className="victory-btn" onClick={() => setScreen('intro')}>
             MAIN MENU
           </button>

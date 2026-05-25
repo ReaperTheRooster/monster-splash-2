@@ -89,6 +89,7 @@ export default function IntroScreen({ onStart, onSkipTo }) {
       <div className={`intro-title-wrap ${phase >= 1 ? 'intro-title-in' : ''}`}>
         <div className="intro-title">MONSTER SMASH<br />AND SPLASH TWO</div>
         <div className="intro-subtitle">"WINTERTIME IN HELL"</div>
+        <div className="intro-tagline">Snakes. Karate monkeys. A literal Satan Dog.<br />You asked for this.</div>
       </div>
 
       {phase >= 3 && (
@@ -98,7 +99,7 @@ export default function IntroScreen({ onStart, onSkipTo }) {
       )}
 
       <div className="intro-controls">
-        ARROW KEYS / WASD: Move &nbsp;|&nbsp; SPACE: Shoot &nbsp;|&nbsp; ENTER: Missile (×2)
+        MOVE: ARROWS / WASD &nbsp;|&nbsp; SHOOT: SPACE &nbsp;|&nbsp; MISSILE: ENTER (×2) &nbsp;|&nbsp; JUMP: UP (Level 3)
       </div>
 
       {onSkipTo && (
@@ -110,6 +111,9 @@ export default function IntroScreen({ onStart, onSkipTo }) {
           <button className="intro-dev-btn" onClick={() => onSkipTo('level2intro')}>L2 Intro</button>
           <button className="intro-dev-btn" onClick={() => onSkipTo('level2')}>Level 2</button>
           <button className="intro-dev-btn" onClick={() => onSkipTo('level3intro')}>L3 Intro</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level3')}>Level 3</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level4intro')}>L4 Intro</button>
+          <button className="intro-dev-btn" onClick={() => onSkipTo('level4')}>Level 4</button>
           <button className="intro-dev-btn" onClick={() => onSkipTo('victory')}>Victory</button>
         </div>
       )}
