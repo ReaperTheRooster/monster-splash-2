@@ -63,7 +63,7 @@ export default function Level2Intro({ onComplete }) {
       </div>
 
       <div className={`l2i-text${phase >= 1 ? ' l2i-text-in' : ''}`}>
-        Hope it's not those Karate Devil Death Monkeys...
+        It IS the Karate Devil Death Monkeys. They found steroids. And they have questions.
       </div>
 
       <div className={`l2i-titlecard${phase >= 4 ? ' l2i-titlecard-in' : ''}`}>

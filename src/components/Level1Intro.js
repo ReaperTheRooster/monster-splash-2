@@ -61,7 +61,7 @@ export default function Level1Intro({ onComplete }) {
       </div>
 
       <div className={`l1i-text ${phase >= 1 ? 'l1i-text-in' : ''}`}>
-        The desert crawls with horned serpents... and they spit.
+        The desert crawls with venomous serpents. Nobody invited them. Nobody can make them leave.
       </div>
 
       <div className={`l1i-titlecard ${phase >= 4 ? 'l1i-titlecard-in' : ''}`}>

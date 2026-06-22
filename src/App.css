@@ -18,6 +18,15 @@
   gap: 3vh;
 }
 
+.victory-eyebrow {
+  font-size: 2vw;
+  color: #ff8844;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-shadow: 0 0 1vw #ff4400;
+  opacity: 0.85;
+}
+
 .victory-title {
   font-size: 8vw;
   font-weight: 900;
@@ -37,6 +46,17 @@
   color: #ffcc88;
   text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
   letter-spacing: 0.05em;
+}
+
+.victory-quote {
+  font-size: 1.7vw;
+  color: #cc9966;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.9);
+  max-width: 60vw;
+  text-align: center;
+  opacity: 0.8;
 }
 
 .victory-btn {

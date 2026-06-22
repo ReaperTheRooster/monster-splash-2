@@ -15,10 +15,39 @@ const MAX_EXPLOSION_KILLS = 3;
 const CHUCK_SPEED         = 1.0;
 
 const MONKEY_BASE_SPEEDS = [0.062, 0.082, 0.104];
-const CHUCK_INTERVALS    = [2400, 1850, 1400];
+const CHUCK_INTERVALS    = [1300, 900, 600];
 const SPAWN_COOLDOWNS    = [1350, 1000, 750];
 
 const GIB_COLORS = ['#ee0000','#cc0000','#aa0000','#dd1100','#881100','#ff2200'];
+
+const SHOOT_BUBBLES_L2 = [
+  'KARATE THIS, MONKEY!',
+  'BULLETS BEAT BANANAS!',
+  'NOT EVEN CLOSE, PRIMATE!',
+  'FLIP ON THIS, IDIOT!',
+  'WHO TAUGHT YOU KARATE??',
+  'HOMING MISSILE, SUCKERS!!!',
+  'GO BACK TO THE ZOO!!!',
+  'TAKE THAT, APE BRAIN!',
+];
+
+const HURT_QUOTES_L2 = [
+  'A MONKEY HIT ME. A MONKEY.',
+  'THAT WAS A BANANA??',
+  'ABSOLUTE DISRESPECT.',
+  'I AM GOING TO LOSE IT.',
+  'NOT THE FACE. NOT THE FACE.',
+];
+
+const MONKEY_QUIPS = [
+  'OOH OOH AHHHHH... DEAD.',
+  'NO MORE FLIPPING!',
+  'DEFUNDED!',
+  'PRIMATE DOWN!',
+  'DE-MONKEYFIED!',
+  'KARATE FAILED HIM!',
+  'GONE BANANAS... PERMANENTLY.',
+];
 
 const NUKE_BLOOD_COLORS  = ['#ee0000','#cc0000','#aa0000','#ff2200','#dd1100','#ff4400','#bb0000'];
 const NUKE_FLESH_COLORS  = ['#ffaa77','#ee8855','#dd7744','#cc6633','#bb5522','#e8906a'];
@@ -75,6 +104,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
   const [levelClear,   setLevelClear]   = useState(false);
   const [showBubble,         setShowBubble]         = useState(false);
   const [bubbleKey,          setBubbleKey]          = useState(0);
+  const [bubbleText,         setBubbleText]         = useState('');
   const [secretWeaponBubble, setSecretWeaponBubble] = useState(false);
   const [nukeActive,         setNukeActive]         = useState(false);
   const [nukeHint,           setNukeHint]           = useState(false);
@@ -131,6 +161,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       missilesLeftRef.current -= 1;
       setMissilesLeft(missilesLeftRef.current);
       sfxMissileLaunch();
+      setBubbleText(SHOOT_BUBBLES_L2[Math.floor(Math.random() * SHOOT_BUBBLES_L2.length)]);
       setShowBubble(true);
       setBubbleKey(k => k + 1);
       setTimeout(() => setShowBubble(false), 1800);
@@ -204,6 +235,8 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       if (type === 'chuck') sfxVenomHit(); else sfxPlayerHurt();
       setIsHurt(true);
       setTimeout(() => setIsHurt(false), 380);
+      addPopup(playerRef.current.x, playerRef.current.y - 10,
+        HURT_QUOTES_L2[Math.floor(Math.random() * HURT_QUOTES_L2.length)], true);
       const nl = livesRef.current - 1;
       livesRef.current = nl;
       setLives(nl);
@@ -226,7 +259,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
 
       if (phase !== lastPhaseRef.current) {
         lastPhaseRef.current = phase;
-        const msgs = ['', 'MONKEYS SPEED UP!', 'MAXIMUM CHAOS!'];
+        const msgs = ['', 'MONKEYS FOUND THE PROTEIN SHAKES!', 'ABSOLUTE BANANA CHAOS!!!'];
         if (msgs[phase]) {
           clearTimeout(phaseTimerRef.current);
           setPhaseAlert(msgs[phase]);
@@ -285,9 +318,9 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           }
         }
 
-        if (!flipTimers[m.id]) flipTimers[m.id] = ts + 1200 + Math.random() * 2500;
+        if (!flipTimers[m.id]) flipTimers[m.id] = ts + 800 + Math.random() * 1200;
         if (ts > flipTimers[m.id] && !m.flipping) {
-          flipTimers[m.id] = ts + 2200 + Math.random() * 2500;
+          flipTimers[m.id] = ts + 1200 + Math.random() * 1500;
           const mid = m.id;
           setTimeout(() => {
             monkeysRef.current = monkeysRef.current.map(mk => mk.id === mid ? { ...mk, flipping: false } : mk);
@@ -398,8 +431,8 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
         recentKillsRef.current = recentKillsRef.current.filter(t => ts - t < 2200);
         const streak = recentKillsRef.current.length;
         const multiplier = streak >= 3 ? 3 : streak >= 2 ? 2 : 1;
-        if      (streak >= 8) showStreak('EXTINCTION!!!');
-        else if (streak >= 5) showStreak('MASSACRE!');
+        if      (streak >= 8) showStreak('PRIMATE GENOCIDE!!!');
+        else if (streak >= 5) showStreak('MONKICIDE!');
         else if (streak >= 3) showStreak('TRIPLE KILL! 3×');
         else if (streak >= 2) showStreak('DOUBLE KILL! 2×');
 
@@ -441,10 +474,11 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           setTimeout(() => setGibs(gs => gs.filter(g => !gibIds.includes(g.id))), 800);
         }
 
-        // Score popups with multiplier
+        // Score popups with multiplier + monkey death quips
         monkeysRef.current.filter(mk => deadFromBullets.has(mk.id)).forEach(mk => {
           sfxBulletHit();
           addPopup(mk.x, mk.y - 4, `+${100 * multiplier}`);
+          addPopup(mk.x, mk.y - 10, MONKEY_QUIPS[Math.floor(Math.random() * MONKEY_QUIPS.length)]);
         });
 
         allDead.forEach(id => { delete chuckTimers[id]; delete flipTimers[id]; });
@@ -775,7 +809,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           left: `${playerPos.x + playerDir * 5}%`,
           top:  `${playerPos.y - 16}%`,
         }}>
-          Fuck these Monkeys!
+          {bubbleText}
         </div>
       )}
 
@@ -784,11 +818,11 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
           left: `${playerPos.x + playerDir * 5}%`,
           top:  `${playerPos.y - 18}%`,
         }}>
-          Time for my secret weapon!
+          I have a NUKE for exactly this situation.
         </div>
       )}
 
-      {nukeHint && <div className="l2-nuke-hint">PRESS [ENTER] — DEPLOY NUCLEAR BOMB</div>}
+      {nukeHint && <div className="l2-nuke-hint">PRESS [ENTER] — NUKE THE REMAINING PRIMATES</div>}
       {nukeActive && (
         <>
           <div className="l2-nuke-overlay" />
@@ -841,7 +875,7 @@ export default function Level2Screen({ onLevelComplete, onGameOver }) {
       {levelClear && (
         <div className="l2-clear">
           <div className="l2-clear-title">FOREST CLEARED!</div>
-          <div className="l2-clear-sub">{GOAL} monkeys down! Score: {score}</div>
+          <div className="l2-clear-sub">{GOAL} karate monkeys vaporized. No regrets. Score: {score}</div>
           <button className="l2-clear-btn" onClick={onLevelComplete}>FINISH →</button>
         </div>
       )}

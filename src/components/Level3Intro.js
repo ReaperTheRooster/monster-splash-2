@@ -123,7 +123,7 @@ export default function Level3Intro({ onComplete }) {
       </div>
 
       <div className={`l3i-text${phase >= 1 ? ' l3i-text-in' : ''}${phase >= 5 ? ' l3i-text-out' : ''}`}>
-        Something massive rises from the depths of hell…
+        A Satan Dog. From hell. Rolling flaming bushes downhill. This is your problem now.
       </div>
 
       <div className={`l3i-titlecard${phase >= 6 ? ' l3i-titlecard-in' : ''}`}>

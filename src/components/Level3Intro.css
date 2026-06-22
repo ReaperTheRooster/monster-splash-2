@@ -441,13 +441,13 @@
 /* ── FIRE PISS STREAM ── */
 .l3id-piss {
   position: absolute;
-  bottom: 13vw;
-  left: 17vw;
+  bottom: 5vw;
+  left: 15vw;
   pointer-events: none;
   overflow: visible;
 }
 .l3id-piss-stream {
-  width: 1.8vw; height: 15vw;
+  width: 1.8vw; height: 18vw;
   background: linear-gradient(180deg,
     rgba(255,255,200,0.95)  0%,
     rgba(255,220,0,1)       18%,
@@ -456,7 +456,7 @@
     rgba(255,40,0,0)        100%
   );
   border-radius: 0.9vw;
-  transform: rotate(38deg);
+  transform: rotate(6deg);
   transform-origin: top center;
   box-shadow:
     0 0 1.4vw 0.8vw rgba(255,150,0,0.65),
@@ -466,9 +466,9 @@
 .l3id-piss-inner {
   position: absolute;
   top: 0; left: 50%;
-  transform: translateX(-50%) rotate(38deg);
+  transform: translateX(-50%) rotate(6deg);
   transform-origin: top center;
-  width: 0.7vw; height: 13vw;
+  width: 0.7vw; height: 16vw;
   background: linear-gradient(180deg,
     rgba(255,255,240,1) 0%, rgba(255,240,100,0.8) 40%, rgba(255,180,0,0) 100%
   );
@@ -477,12 +477,12 @@
   animation-delay: -0.06s;
 }
 @keyframes l3iPissFlicker {
-  from { opacity: 0.88; transform: rotate(36deg) scaleX(0.86); }
-  to   { opacity: 1;    transform: rotate(40deg) scaleX(1.14); }
+  from { opacity: 0.88; transform: rotate(4deg) scaleX(0.86); }
+  to   { opacity: 1;    transform: rotate(8deg) scaleX(1.14); }
 }
 .l3id-piss-ground {
   position: absolute;
-  bottom: -12vw; left: 9vw;
+  bottom: -20vw; left: 1vw;
   width: 7vw; height: 3.5vw;
   background: radial-gradient(ellipse at 50% 50%,
     rgba(255,220,0,0.92) 0%, rgba(255,120,0,0.55) 42%, rgba(255,60,0,0) 74%
@@ -499,17 +499,17 @@
 /* ── NARRATIVE TEXT ── */
 .l3i-text {
   position: absolute;
-  top: 9%; left: 0; right: 0;
+  bottom: 5%; left: 0; right: 0;
   text-align: center;
-  font-size: 2.6vw; font-weight: 900;
+  font-size: 3.6vw; font-weight: 900;
   color: #ffcc66;
   text-shadow: 0 0 1.5vw rgba(0,0,0,0.95), 2px 2px 7px rgba(0,0,0,0.9);
-  opacity: 0; transform: translateY(-1.5vh);
+  opacity: 0; transform: translateY(1.5vh);
   transition: opacity 0.7s, transform 0.7s;
   pointer-events: none;
 }
 .l3i-text-in  { opacity: 1; transform: translateY(0); }
-.l3i-text-out { opacity: 0; transform: translateY(-2vh); transition: opacity 0.5s, transform 0.5s; }
+.l3i-text-out { opacity: 0; transform: translateY(2vh); transition: opacity 0.5s, transform 0.5s; }
 
 /* ── TITLE CARD ── */
 .l3i-titlecard {

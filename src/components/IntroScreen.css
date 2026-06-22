@@ -234,6 +234,17 @@
   margin-top: 0.6vh;
 }
 
+.intro-tagline {
+  font-size: 1.6vw;
+  color: #cc8844;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.9);
+  letter-spacing: 0.06em;
+  margin-top: 1.2vh;
+  line-height: 1.55;
+  opacity: 0.85;
+  text-align: center;
+}
+
 /* Start button */
 .intro-start-btn {
   position: absolute;

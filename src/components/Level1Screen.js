@@ -20,6 +20,35 @@ const SPAWN_COOLDOWNS   = [1900, 1500, 1150];
 
 const GIB_COLORS = ['#ee0000','#cc0000','#aa0000','#dd1100','#881100','#ff2200'];
 
+const SHOOT_BUBBLES = [
+  'EAT BULLETS, REPTILE!',
+  'GET BACK IN YOUR HOLE!',
+  'I PAID FOR THESE BULLETS!',
+  'THIS IS FOR MY CAT!',
+  'NOT IN MY DESERT!!!',
+  'HOMING MISSILE, BABY!!!',
+  'TASTE THE RAINBOW OF PAIN!',
+  'SURPRISE, SNAKE!!!',
+];
+
+const HURT_QUOTES = [
+  'WHO AUTHORIZED THAT?!',
+  'I FELT THAT IN MY SOUL.',
+  'MY TAXES PAY FOR THIS??',
+  'RUDE. EXTREMELY RUDE.',
+  'COMPLETELY UNNECESSARY!',
+];
+
+const SNAKE_QUIPS = [
+  'SLITHERED WRONG!',
+  'NOPED OUT!',
+  'HISS-TERICALLY DEAD!',
+  'DE-FANGED!',
+  'RIP SNEK!',
+  'TERMINATED!',
+  'VENTILATED!',
+];
+
 let _id = 1;
 const uid = () => _id++;
 
@@ -64,6 +93,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
   const [levelClear,   setLevelClear]   = useState(false);
   const [showBubble,   setShowBubble]   = useState(false);
   const [bubbleKey,    setBubbleKey]    = useState(0);
+  const [bubbleText,   setBubbleText]   = useState('');
 
   const snakesRef        = useRef([]);
   const bulletsRef       = useRef([]);
@@ -115,6 +145,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       missilesLeftRef.current -= 1;
       setMissilesLeft(missilesLeftRef.current);
       sfxMissileLaunch();
+      setBubbleText(SHOOT_BUBBLES[Math.floor(Math.random() * SHOOT_BUBBLES.length)]);
       setShowBubble(true);
       setBubbleKey(k => k + 1);
       setTimeout(() => setShowBubble(false), 1800);
@@ -183,6 +214,8 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       if (type === 'venom') sfxVenomHit(); else sfxPlayerHurt();
       setIsHurt(true);
       setTimeout(() => setIsHurt(false), 380);
+      addPopup(playerRef.current.x, playerRef.current.y - 10,
+        HURT_QUOTES[Math.floor(Math.random() * HURT_QUOTES.length)], true);
       const nl = livesRef.current - 1;
       livesRef.current = nl;
       setLives(nl);
@@ -205,7 +238,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
 
       if (phase !== lastPhaseRef.current) {
         lastPhaseRef.current = phase;
-        const msgs = ['', 'SNAKES SPEED UP!', 'MAXIMUM DANGER!'];
+        const msgs = ['', 'SNAKES TOOK STEROIDS!', 'ABSOLUTE SNAKE HELL!!!'];
         if (msgs[phase]) {
           clearTimeout(phaseTimerRef.current);
           setPhaseAlert(msgs[phase]);
@@ -351,8 +384,8 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
         recentKillsRef.current = recentKillsRef.current.filter(t => ts - t < 2200);
         const streak = recentKillsRef.current.length;
         const multiplier = streak >= 3 ? 3 : streak >= 2 ? 2 : 1;
-        if      (streak >= 8) showStreak('EXTINCTION!!!');
-        else if (streak >= 5) showStreak('MASSACRE!');
+        if      (streak >= 8) showStreak('SNAKEPOCALYPSE!!!');
+        else if (streak >= 5) showStreak('SNAKE MASSACRE!');
         else if (streak >= 3) showStreak('TRIPLE KILL! 3×');
         else if (streak >= 2) showStreak('DOUBLE KILL! 2×');
 
@@ -394,10 +427,11 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           setTimeout(() => setGibs(gs => gs.filter(g => !gibIds.includes(g.id))), 800);
         }
 
-        // Score popups with multiplier
+        // Score popups with multiplier + snake death quips
         snakesRef.current.filter(s => deadFromBullets.has(s.id)).forEach(s => {
           sfxBulletHit();
           addPopup(s.x, s.y - 4, `+${100 * multiplier}`);
+          addPopup(s.x, s.y - 10, SNAKE_QUIPS[Math.floor(Math.random() * SNAKE_QUIPS.length)]);
         });
 
         allDead.forEach(id => delete venomTimers[id]);
@@ -613,7 +647,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
           left: `${playerPos.x + playerDir * 5}%`,
           top:  `${playerPos.y - 16}%`,
         }}>
-          Fuck these Snakes!
+          {bubbleText}
         </div>
       )}
 
@@ -659,7 +693,7 @@ export default function Level1Screen({ onLevelComplete, onGameOver }) {
       {levelClear && (
         <div className="l1-clear">
           <div className="l1-clear-title">DESERT CLEARED!</div>
-          <div className="l1-clear-sub">{GOAL} snakes down! Score: {score}</div>
+          <div className="l1-clear-sub">{GOAL} snakes deleted from existence. Score: {score}</div>
           <button className="l1-clear-btn" onClick={onLevelComplete}>CONTINUE →</button>
         </div>
       )}
